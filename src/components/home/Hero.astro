@@ -14,7 +14,8 @@
  * - Headline, by word: each word rises a full line height through a
  *   clipping mask while fading in (0.8s each, 50ms apart, quart-out).
  * - Sequence: greeting (0s), headline words (from 0.08s), tag line
- *   (1.45s), actions (1.6s). The photo fades in quickly (no movement):
+ *   (0.6s), actions (0.75s). The tag line and actions start while the
+ *   headline is still rising, so no empty gap shows below it. The photo fades in quickly (no movement):
  *   0.5s, from the start.
  * - Real text: the <h1> is the full sentence as normal text, split into
  *   word spans with real spaces; nothing is hidden from screen readers.
@@ -40,8 +41,8 @@ const accents: Record<string, string> = {
 // Timing (seconds).
 const HEADLINE_START = 0.08;
 const WORD_STAGGER = 0.05;
-const TAGS_START = 1.45;
-const ACTIONS_START = 1.6;
+const TAGS_START = 0.6;
+const ACTIONS_START = 0.75;
 
 // Split the headline into groups of words: an accent phrase is one group
 // (so it never breaks across lines), every other word is its own group.
