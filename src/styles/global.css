@@ -52,7 +52,10 @@
   --font-body: "Montserrat", system-ui, sans-serif; /* --font-body: also labels and marquee */
 
   /* Named sizes from the guide. Tailwind's default text scale is kept,
-     because the guide doesn't name every size. */
+     because the guide doesn't name every size.
+     Font sizes are in rem, so text follows the reader's browser text-size
+     setting; the px in each comment is the size at the default 16px.
+     Layout sizes (heights, borders, spacing) stay in px. */
   --text-hero: clamp(2.5rem, 6vw, 3.75rem); /* 40 to 60px */
   --text-hero--line-height: 1.05;
   --text-hero--letter-spacing: -0.025em;
@@ -60,17 +63,18 @@
   --text-section--line-height: 1.04;
   --text-section--letter-spacing: -0.025em;
   --text-lead: clamp(1.9rem, 4vw, 2.75rem); /* Profile lead sentence */
-  --text-body: 17px;
+  --text-body: 1.0625rem; /* 17px */
   --text-body--line-height: 1.65;
   /* Labels: section labels, fact labels, counters, small links. Used with
      the `uppercase` class. */
-  --text-label: 12px;
+  --text-label: 0.75rem; /* 12px */
   --text-label--letter-spacing: 0.12em;
   --text-label--font-weight: 600;
-  --text-ui: 12px; /* button and navigation labels: 500, uppercase, no letter-spacing */
-  --text-greeting: 18px; /* hero greeting: 500, uppercase */
+  --text-ui: 0.75rem; /* 12px: button and navigation labels, 500, uppercase, no letter-spacing */
+  --text-greeting: 1.125rem; /* 18px: hero greeting, 500, uppercase */
   --text-greeting--letter-spacing: 0.06em;
   --text-greeting--font-weight: 500;
+  --text-menu: 1.125rem; /* 18px: mobile menu links, 400, uppercase, letter-spaced */
 
   --tracking-display: -0.025em;
   --tracking-ui: 0.06em; /* letter-spaced capitals: mobile menu links */

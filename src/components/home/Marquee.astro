@@ -6,7 +6,8 @@
  *
  * - Edge to edge, pale pink with background-colour text, Montserrat 600
  *   uppercase. 72px tall with 20px text and 16px ✦ separators; 56px with
- *   16px text and 13px separators on phones. Separators in the text colour.
+ *   16px text and 13px separators on phones (font sizes in rem; px at the
+ *   default 16px). Separators in the text colour.
  * - Pure CSS, no JavaScript. The track holds two identical halves and
  *   slides left by exactly one half, so the loop has no visible seam.
  * - Each half repeats the phrase COPIES times so it is wider than any
@@ -58,14 +59,14 @@ const phrase = Array.from({ length: COPIES }, () => items).flat();
     white-space: nowrap;
     background: var(--color-pink);
     color: var(--color-maroon);
-    font: 600 16px / 1 var(--font-body);
+    font: 600 1rem / 1 var(--font-body); /* 16px */
     letter-spacing: 0.03em;
     text-transform: uppercase;
   }
   @media (min-width: 720px) {
     .marquee {
       height: 72px;
-      font-size: 20px;
+      font-size: 1.25rem; /* 20px */
     }
   }
   .marquee-track {
@@ -85,11 +86,11 @@ const phrase = Array.from({ length: COPIES }, () => items).flat();
   /* Stars smaller than the text: 13px on phones, 16px from 720px. */
   .marquee-half i {
     font-style: normal;
-    font-size: 13px;
+    font-size: 0.8125rem; /* 13px */
   }
   @media (min-width: 720px) {
     .marquee-half i {
-      font-size: 16px;
+      font-size: 1rem; /* 16px */
     }
   }
   @keyframes marquee-slide {
