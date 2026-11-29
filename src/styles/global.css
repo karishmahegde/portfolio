@@ -73,6 +73,7 @@
   --text-greeting--font-weight: 500;
 
   --tracking-display: -0.025em;
+  --tracking-ui: 0.06em; /* letter-spaced capitals: mobile menu links */
 
   /* Spacing: guide section 03. Eight steps and no other values. */
   --spacing-*: initial;
@@ -161,5 +162,138 @@
   padding-inline: var(--spacing-4);
   @variant tablet {
     padding-inline: 28px;
+  }
+}
+
+/* Navbar frosted backgrounds (guide: Components → Navbar). The 6px blur is
+   set in Navbar.tsx: backdrop-blur-[6px] for the standard property, plus an
+   inline WebkitBackdropFilter for Safari < 18, because the CSS optimiser
+   strips the -webkit- version from stylesheets. */
+
+/* Dark bar after scrolling: the background colour at 10%. */
+@utility nav-frosted {
+  background-color: rgb(24 15 15 / 0.1);
+}
+
+/* Mobile menu panel, and the bar while the menu is open: 80%, because the
+   panel's large off-white links sit over page text. */
+@utility nav-frosted-strong {
+  background-color: rgb(24 15 15 / 0.8);
+}
+
+/* Light bar over light sections: off-white at 70%, with background-colour
+   links (a dark tint over off-white only turns grey). */
+@utility nav-frosted-light {
+  background-color: rgb(244 239 239 / 0.7);
+}
+
+/* Light bar's soft edge: an off-white veil fading out over 24px below the
+   bar, with no blur, so text passing under it stays sharp (blurred dark
+   text on off-white reads as a grey smudge). */
+@utility nav-veil-light {
+  background-image: linear-gradient(to bottom, rgb(244 239 239 / 0.7), transparent);
+}
+
+/* Visually hidden until focused (used by the skip link). */
+@utility sr-only-focusable {
+  &:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer components {
+  /*
+   * Buttons (guide: Components → Buttons). One shared class so Astro pages
+   * and React islands (the navbar) render identical buttons. A fixed 44px
+   * height keeps every button the same size, with or without an icon.
+   */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    height: 44px;
+    padding-inline: var(--spacing-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    font: 500 var(--text-ui) / 1 var(--font-body);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      filter 150ms ease;
+  }
+  .btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  /* Primary: flat deep blue, off-white text (5.2:1, 4.5:1 hovered). Bright
+     blue is too light for off-white text (2.5:1). */
+  .btn-primary {
+    background-color: var(--color-deep);
+    color: var(--color-offwhite);
+  }
+  /* Secondary: off-white with background-colour text. Not used on light
+     sections (use primary there). */
+  .btn-secondary {
+    background-color: var(--color-offwhite);
+    color: var(--color-maroon);
+  }
+  .btn:not([aria-disabled="true"], :disabled):hover {
+    filter: brightness(1.09);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+  }
+  .btn[aria-disabled="true"],
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  /*
+   * Special: the one gradient button (Resume only; the owner decides any
+   * others). The gradient is twice the button's width and runs lightest to
+   * darkest (bright -> electric -> deep), so sliding it on hover deepens the
+   * whole button without a dark band moving across. OKLab interpolation
+   * keeps the blues from turning muddy in between. Rest shows
+   * bright -> electric; hover shows electric -> deep, where the label is
+   * 4.7:1 or higher. The brightness filter is skipped on hover because it
+   * would lighten the background behind the off-white label.
+   */
+  .btn-special {
+    color: var(--color-offwhite);
+    background-color: var(--color-deep);
+    background-image: linear-gradient(
+      110deg in oklab,
+      var(--color-bright),
+      var(--color-electric),
+      var(--color-deep)
+    );
+    background-size: 200% 100%;
+    background-position: 0% 50%;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease,
+      background-position 900ms ease-in-out;
+  }
+  .btn-special:not([aria-disabled="true"], :disabled):hover {
+    background-position: 100% 50%;
+    filter: none;
+    box-shadow: var(--shadow-glow-special);
+  }
+
+  /* Reduced motion: no lift. Colour and glow changes still show on hover,
+     but appear instantly because transitions are off globally. */
+  @media (prefers-reduced-motion: reduce) {
+    .btn:not([aria-disabled="true"], :disabled):hover {
+      transform: none;
+    }
   }
 }
