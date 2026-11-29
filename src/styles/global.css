@@ -289,6 +289,21 @@
     box-shadow: var(--shadow-glow-special);
   }
 
+  /* Text link set like a button label (12px, 500, uppercase, no
+     letter-spacing), for links next to a button, such as the hero's
+     "About" beside "My work". Off-white at rest, pale pink on hover, like
+     the navbar links. */
+  .text-link-ui {
+    font: 500 var(--text-ui) / 1 var(--font-body);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-offwhite);
+    transition: color 150ms ease;
+  }
+  .text-link-ui:hover {
+    color: var(--color-pink);
+  }
+
   /* Reduced motion: no lift. Colour and glow changes still show on hover,
      but appear instantly because transitions are off globally. */
   @media (prefers-reduced-motion: reduce) {
