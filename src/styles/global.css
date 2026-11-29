@@ -1,0 +1,165 @@
+/*
+ * Global styles and design tokens.
+ * Source of truth: style-guide.html (next to the repo). Values here are
+ * copied from it, not reinterpreted. Change the guide first, then this file.
+ * Component styles live with their component; this file only holds tokens,
+ * base element styles and the shared container.
+ */
+
+/* Fonts are self-hosted through Fontsource (no Google Fonts request).
+   Newsreader uses the opsz builds so the optical-size axis is available
+   (the default variable file only carries the weight axis). The italic is
+   loaded so italic accent words use the real italic, not a slanted roman. */
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+
+@import "tailwindcss";
+
+/*
+ * Each namespace below is reset with `initial` first, so Tailwind's default
+ * palette, spacing, radii, shadows and breakpoints don't exist. A class like
+ * `bg-red-500` or `p-7` fails instead of quietly adding a value the guide
+ * doesn't allow.
+ *
+ * Token names follow Tailwind's namespaces (so `bg-maroon`, `p-4` and
+ * `rounded-lg` work). The guide's token names are in the comments.
+ */
+@theme {
+  /* Colour: guide section 01. Eight colours plus the shadow. */
+  --color-*: initial;
+  --color-maroon: #180f0f; /* --color-bg-primary: every dark section, text on light sections, marquee text */
+  --color-maroon-shadow: #0f0809; /* --color-bg-shadow: background clouds only, never text or fills */
+  --color-offwhite: #f4efef; /* --color-text-primary: text on dark, light-section background */
+  --color-muted: rgb(244 239 239 / 0.65); /* --color-text-muted: secondary text on dark (7.4:1) */
+  --color-muted-light: rgb(24 15 15 / 0.65); /* --color-text-muted-light: secondary text on light (5.6:1) */
+  --color-bright: #3e9bff; /* --color-action: links on dark, focus, button glow */
+  --color-deep: #1b62c2; /* --color-action-deep: primary button, links on light */
+  --color-electric: #0f5aff; /* --color-action-electric: special button, current nav link */
+  --color-rose: #733f48; /* --color-accent: logo, rose band, special glow, accents on light */
+  --color-pink: #e7b3bb; /* --color-accent-text: greeting, accent words, marquee, nav hover */
+  --color-band-pink: #ecd5da; /* --color-accent-soft: secondary text on the rose band */
+  --color-line: rgb(244 239 239 / 0.1); /* --color-line: dividers on dark */
+  --color-line-light: rgb(24 15 15 / 0.14); /* --color-line-light: dividers on light */
+  --color-glow-hero: rgb(231 179 187 / 0.13); /* --glow-hero: pale pink, 300px circle */
+  --color-glow-light: rgb(62 155 255 / 0.16); /* --glow-light: bright blue, 300px circle */
+
+  /* Type: guide section 02. Two families only. */
+  --font-*: initial;
+  --font-display: "Newsreader Variable", "Newsreader", Georgia, serif; /* --font-display */
+  --font-body: "Montserrat", system-ui, sans-serif; /* --font-body: also labels and marquee */
+
+  /* Named sizes from the guide. Tailwind's default text scale is kept,
+     because the guide doesn't name every size. */
+  --text-hero: clamp(2.75rem, 6vw, 3.75rem); /* 44 to 60px */
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.025em;
+  --text-section: clamp(2.4rem, 6vw, 4.4rem);
+  --text-section--line-height: 1.04;
+  --text-section--letter-spacing: -0.025em;
+  --text-lead: clamp(1.9rem, 4vw, 2.75rem); /* Profile lead sentence */
+  --text-body: 17px;
+  --text-body--line-height: 1.65;
+  /* Labels: section labels, fact labels, counters, small links. Used with
+     the `uppercase` class. */
+  --text-label: 12px;
+  --text-label--letter-spacing: 0.12em;
+  --text-label--font-weight: 600;
+  --text-ui: 12px; /* button and navigation labels: 500, uppercase, no letter-spacing */
+  --text-greeting: 18px; /* hero greeting: 500, uppercase */
+  --text-greeting--letter-spacing: 0.06em;
+  --text-greeting--font-weight: 500;
+
+  --tracking-display: -0.025em;
+
+  /* Spacing: guide section 03. Eight steps and no other values. */
+  --spacing-*: initial;
+  --spacing: initial;
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 16px;
+  --spacing-4: 24px;
+  --spacing-5: 32px;
+  --spacing-6: 48px;
+  --spacing-7: 80px;
+  --spacing-8: 112px;
+
+  /* Radius. Named sm/lg rather than s/l, because Tailwind already uses
+     `rounded-s-*` for logical "start" corners. */
+  --radius-*: initial;
+  --radius-sm: 6px; /* --radius-s: inner rows, tags */
+  --radius-lg: 10px; /* --radius-l: panels, specimen blocks */
+  --radius-pill: 999px; /* --radius-pill: buttons only */
+
+  /* Layout */
+  --container-*: initial;
+  --container-content: 1280px; /* --container: shared by the navbar and every section */
+
+  /* Breakpoints (mobile first: unprefixed classes are the phone layout) */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 720px; /* --bp-mobile: phones are below this */
+  --breakpoint-nav: 1024px; /* --bp-nav: the navbar collapses below this */
+  --breakpoint-desktop: 1120px; /* --bp-desktop */
+
+  /* Hover glows: blue for primary and secondary buttons, rose for the
+     special button only. */
+  --shadow-*: initial;
+  --shadow-glow: 0 8px 22px -4px rgb(62 155 255 / 0.5); /* --shadow-glow */
+  --shadow-glow-special: 0 10px 32px -2px rgb(115 63 72 / 0.95); /* --shadow-glow-special */
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Navbar height (guide: Components, Navbar). */
+    --nav-height: 88px;
+    /* In-page links (#main, #section) land below the fixed navbar. */
+    scroll-padding-top: calc(var(--nav-height) + var(--spacing-3));
+  }
+
+  body {
+    background-color: var(--color-maroon);
+    color: var(--color-offwhite);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Focus: 2px bright blue outline, 3px offset, on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-bright);
+    outline-offset: 3px;
+  }
+
+  /* Reduced motion: all motion off, final states shown (guide section 05). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Content container, shared by the navbar and every section so page content
+ * starts directly under the logo: 1280px max, 24px side padding on phones
+ * (below 720px), 28px from 720px. 28px sits outside the spacing scale; it
+ * matches the owner's previous site.
+ */
+@utility wrap {
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-4);
+  @variant tablet {
+    padding-inline: 28px;
+  }
+}

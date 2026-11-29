@@ -1,0 +1,40 @@
+---
+/**
+ * Shared page shell: <head>, the stylesheet and the main landmark.
+ * The navbar, background, pointer glow and custom cursor are added in
+ * later stages.
+ */
+import '../styles/global.css';
+
+interface Props {
+  /** Page name, e.g. "About me". Omit on the homepage. */
+  title?: string;
+  description?: string;
+}
+
+const SITE_NAME = 'Karishma Hegde';
+
+const { title, description = '[PLACEHOLDER: meta description]' } = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <!-- Astro's default icons until the logo is added (Stage 3). -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>
