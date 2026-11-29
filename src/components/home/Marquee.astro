@@ -1,0 +1,101 @@
+---
+/**
+ * Homepage marquee strip, directly under the hero (style guide:
+ * Components → Marquee strip, and the motion table). Copy from the
+ * blueprint's "Homepage copy", trimmed to four phrases by the owner.
+ *
+ * - Edge to edge, pale pink with background-colour text, Montserrat 600
+ *   uppercase. 72px tall with 20px text and 16px ✦ separators; 56px with
+ *   16px text and 13px separators on phones (font sizes in rem; px at the
+ *   default 16px). Separators in the text colour.
+ * - Pure CSS, no JavaScript. The track holds two identical halves and
+ *   slides left by exactly one half, so the loop has no visible seam.
+ * - Each half repeats the phrase COPIES times so it is wider than any
+ *   likely screen, ultrawide monitors included (one phrase is about
+ *   1,140px at 20px); otherwise a gap would show at the end of the track.
+ * - About 20s per repeat of the phrase, as in the guide. Pauses on hover.
+ *   No fade-in: it is simply there and moving.
+ * - Screen readers get the copy once, joined with "·" as in the
+ *   blueprint. The moving copies and the ✦ glyphs are hidden from them.
+ * - Reduced motion: the global rule removes the animation, so the strip
+ *   stands still.
+ */
+const items = [
+  'AGENTIC AI',
+  'FULL-STACK DEVELOPMENT',
+  'AI SECURITY',
+  'AFFECTIVE COMPUTING',
+];
+const COPIES = 4;
+const SECONDS_PER_COPY = 20;
+
+const phrase = Array.from({ length: COPIES }, () => items).flat();
+---
+
+<div class="marquee" style={`--marquee-duration: ${COPIES * SECONDS_PER_COPY}s`}>
+  <p class="sr-only">{items.join(' · ')}</p>
+  <div class="marquee-track" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <span class="marquee-half">
+          {phrase.map((item) => (
+            <>
+              <span>{item}</span>
+              <i>✦</i>
+            </>
+          ))}
+        </span>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    overflow: hidden;
+    white-space: nowrap;
+    background: var(--color-pink);
+    color: var(--color-maroon);
+    font: 600 1rem / 1 var(--font-body); /* 16px */
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 720px) {
+    .marquee {
+      height: 72px;
+      font-size: 1.25rem; /* 20px */
+    }
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-slide var(--marquee-duration) linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-half {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-5);
+    padding-right: var(--spacing-5);
+  }
+  /* Stars smaller than the text: 13px on phones, 16px from 720px. */
+  .marquee-half i {
+    font-style: normal;
+    font-size: 0.8125rem; /* 13px */
+  }
+  @media (min-width: 720px) {
+    .marquee-half i {
+      font-size: 1rem; /* 16px */
+    }
+  }
+  @keyframes marquee-slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

@@ -155,7 +155,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     const onLight = size === 'bar' && light;
     return [
       'whitespace-nowrap font-body uppercase transition-colors duration-250',
-      size === 'bar' ? 'text-[12px] font-medium' : 'block py-2 text-[18px] font-normal tracking-ui',
+      size === 'bar' ? 'text-ui font-medium' : 'block py-2 text-menu font-normal tracking-ui',
       current
         ? 'text-electric'
         : onLight
