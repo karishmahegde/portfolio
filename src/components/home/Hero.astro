@@ -1,0 +1,196 @@
+---
+/**
+ * Homepage hero (style guide: Layout → Hero, Components → Hero).
+ * Copy from the blueprint's "Homepage copy", with the owner's later edits
+ * (tag line wording; About is now the primary action): greeting, headline, tag line,
+ * one primary action and one text link. Text on the left, the owner's arch
+ * photo on the right; one column below 720px with the photo below the text.
+ *
+ * Headline accents: "user-centric" in pale-pink italic (the real Newsreader
+ * italic) and "AI systems" in bright blue, kept on one line.
+ *
+ * The text animation is pure CSS (no JavaScript), so it starts at first
+ * paint:
+ * - Headline, by word: each word rises a full line height through a
+ *   clipping mask while fading in (0.8s each, 50ms apart, quart-out).
+ * - Sequence: greeting (0s), headline words (from 0.08s), tag line
+ *   (1.45s), actions (1.6s). The photo fades in quickly (no movement):
+ *   0.5s, from the start.
+ * - Real text: the <h1> is the full sentence as normal text, split into
+ *   word spans with real spaces; nothing is hidden from screen readers.
+ * - Reduced motion: the global rule removes the animations, and everything
+ *   shows in its final state.
+ */
+import { Image } from 'astro:assets';
+import profile from '../../assets/profile.png';
+
+// The greeting and the action labels are stored in normal case and capitalised by
+// CSS; the tag line is stored as it appears.
+const greeting = "Hi, I'm Karishma.";
+const headline =
+  'I build user-centric applications powered by AI systems that are secure by design.';
+const tagLine = 'RESPONSIBLE AI R&D · FULL-STACK ENGINEERING';
+
+// Accent phrases and their classes. Each phrase is also kept on one line.
+const accents: Record<string, string> = {
+  'user-centric': 'hero-italic text-pink',
+  'AI systems': 'text-bright',
+};
+
+// Timing (seconds).
+const HEADLINE_START = 0.08;
+const WORD_STAGGER = 0.05;
+const TAGS_START = 1.45;
+const ACTIONS_START = 1.6;
+
+// Split the headline into groups of words: an accent phrase is one group
+// (so it never breaks across lines), every other word is its own group.
+const words = headline.split(' ');
+const bare = (w: string) => w.replace(/[.,!?;:]+$/, '');
+type Group = { words: string[]; start: number; accent?: string };
+const groups: Group[] = [];
+for (let i = 0; i < words.length; ) {
+  const match = Object.entries(accents).find(([phrase]) => {
+    const parts = phrase.split(' ');
+    return parts.every((p, j) => bare(words[i + j] ?? '') === p);
+  });
+  const length = match ? match[0].split(' ').length : 1;
+  groups.push({ words: words.slice(i, i + length), start: i, accent: match?.[1] });
+  i += length;
+}
+
+const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
+---
+
+<section
+  class="flex min-h-svh flex-col justify-center pt-[calc(var(--nav-height)+var(--spacing-5))] pb-5"
+>
+  <div class="wrap w-full">
+    <div class="grid items-center gap-6 tablet:grid-cols-[1.45fr_1fr]">
+      <!-- From 1024px the text starts at the logo's centre (24px in). -->
+      <div class="nav:pl-4">
+        <p class="hero-fade hero-greeting mb-3 text-greeting text-pink uppercase" style={delay(0)}>
+          {greeting}
+        </p>
+
+        <h1 class="font-display text-hero">
+          {
+            groups.map((group, g) => (
+              <>
+                <span class:list={[{ 'whitespace-nowrap': group.words.length > 1 }]}>
+                  {group.words.map((text, j) => (
+                    <>
+                      <span class="word-mask">
+                        <span
+                          class:list={['hero-word', group.accent]}
+                          style={delay(HEADLINE_START + (group.start + j) * WORD_STAGGER)}
+                        >
+                          {text}
+                        </span>
+                      </span>
+                      {j < group.words.length - 1 && ' '}
+                    </>
+                  ))}
+                </span>
+                {g < groups.length - 1 && ' '}
+              </>
+            ))
+          }
+        </h1>
+
+        <p class="hero-fade mt-6 text-ui leading-[1.6] text-muted" style={delay(TAGS_START)}>
+          {tagLine}
+        </p>
+
+        <div class="hero-fade mt-4 flex flex-wrap items-center gap-5" style={delay(ACTIONS_START)}>
+          <a href="/about" class="btn btn-primary">About</a>
+          <a href="/works" class="text-link-ui">My Work</a>
+        </div>
+      </div>
+
+      <!-- The arch photo, shown whole: no ring, crop or filter. It fades in. Up to 280px
+           on phones (below the text), 420px from 720px. It is the first
+           large image, so it loads eagerly with high priority. -->
+      <Image
+        src={profile}
+        alt="Karishma Hegde"
+        widths={[280, 420, 560, 840, 1024]}
+        sizes="(min-width: 720px) 420px, 280px"
+        format="webp"
+        loading="eager"
+        fetchpriority="high"
+        class="hero-photo h-auto w-full max-w-[280px] justify-self-start tablet:max-w-[420px] tablet:justify-self-center"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Word mask: clips each word while it rises into place. The bottom
+     padding, offset by a negative margin, leaves room for descenders
+     (g, y, p) at the tight 1.05 line-height. */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  /* Headline words: rise a full line height through the mask while fading
+     in. Quart-out easing: quick start, long soft settle. */
+  .hero-word {
+    display: inline-block;
+    animation: hero-word-rise 0.8s cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+  @keyframes hero-word-rise {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Italic accent word. The word mask clips, so the slanted letters get a
+     little room on the right. */
+  .hero-italic {
+    font-style: italic;
+    padding-right: 0.08em;
+    margin-right: -0.08em;
+  }
+
+  /* Greeting, tag line and actions: a gentle 12px fade-rise. The
+     greeting is quicker, so the headline follows it promptly. */
+  .hero-fade {
+    animation: hero-fade-rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  .hero-greeting {
+    animation-duration: 0.35s;
+  }
+  /* Photo: a short, plain fade with no movement (a large image rising
+     reads as heavy). Just a touch, so the photo is there almost at once. */
+  .hero-photo {
+    animation: hero-photo-fade 0.5s ease both;
+  }
+  @keyframes hero-photo-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
