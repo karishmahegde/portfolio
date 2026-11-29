@@ -1,10 +1,13 @@
 ---
 /**
- * Shared page shell: <head>, the stylesheet and the main landmark.
- * The navbar, background, pointer glow and custom cursor are added in
- * later stages.
+ * Shared page shell: <head>, skip link, navbar and the main landmark.
+ * The background, pointer glow and custom cursor are added in later stages.
  */
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Navbar from '../components/Navbar';
+import { NAV_LINKS, RESUME_URL, SITE_NAME } from '../config/site';
+import logoImage from '../assets/logo.png';
 
 interface Props {
   /** Page name, e.g. "About me". Omit on the homepage. */
@@ -12,11 +15,13 @@ interface Props {
   description?: string;
 }
 
-const SITE_NAME = 'Karishma Hegde';
-
 const { title, description = '[PLACEHOLDER: meta description]' } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+
+// The logo is shown at 48px; generate 1x-3x WebP versions instead of
+// shipping the 2048px PNG.
+const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: [1, 2, 3], format: 'webp' });
 ---
 
 <!doctype html>
@@ -27,12 +32,24 @@ const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
-    <!-- Astro's default icons until the logo is added (Stage 3). -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
+    <!-- Appears only on keyboard focus; jumps past the navbar. -->
+    <a href="#main" class="btn btn-primary sr-only-focusable fixed top-3 left-3 z-50">
+      Skip to content
+    </a>
+
+    <Navbar
+      client:load
+      currentPath={Astro.url.pathname}
+      links={NAV_LINKS}
+      resumeUrl={RESUME_URL}
+      logo={{ src: logo.src, srcSet: logo.srcSet.attribute }}
+    />
+
     <main id="main">
       <slot />
     </main>
