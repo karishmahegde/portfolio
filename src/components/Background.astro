@@ -1,0 +1,79 @@
+---
+/**
+ * Page background (style guide: Components → Background). One fixed layer
+ * behind every page: the background colour, still "shadow clouds", a plum
+ * cloud and a fine grain. Nothing in it moves. Light sections and the rose band
+ * cover it with their own backgrounds.
+ *
+ * The clouds are sized and placed relative to the screen (vmax, vh, vw),
+ * so they sit in the same places on every page and at every size. Three
+ * are darker than the background; the fourth, in the lower right, is the
+ * plum pop of colour.
+ */
+---
+
+<div class="page-background" aria-hidden="true">
+  <i class="cloud cloud-top-left"></i>
+  <i class="cloud cloud-bottom"></i>
+  <i class="cloud cloud-headline"></i>
+  <i class="cloud cloud-plum"></i>
+</div>
+
+<style>
+  /* Its own background colour matters: the grain blends against it. On a
+     transparent layer the overlay grain would lighten the page. */
+  .page-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-maroon);
+  }
+
+  .cloud {
+    position: absolute;
+    width: 90vmax;
+    height: 90vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-maroon-shadow), transparent);
+  }
+  .cloud-top-left {
+    left: -25vmax;
+    top: -30vmax;
+  }
+  .cloud-bottom {
+    left: 10vw;
+    bottom: -45vmax;
+  }
+  /* Smaller, behind the top right of the hero headline. */
+  .cloud-headline {
+    width: 60vmax;
+    height: 60vmax;
+    left: calc(50vw - 42vmax);
+    top: calc(30vh - 30vmax);
+  }
+
+  /* Plum cloud: the one pop of colour. The palette's rose at 35% in the
+     lower-right corner reads as a dusky plum over the background. Kept
+     away from the headline. */
+  .cloud-plum {
+    width: 70vmax;
+    height: 70vmax;
+    right: -30vmax;
+    bottom: -35vmax;
+    background: radial-gradient(closest-side, rgb(115 63 72 / 0.35), transparent);
+  }
+
+  /* Grain: grey noise (feTurbulence, desaturated, contrast raised) in
+     overlay blend at full strength. Overlay keeps mid-grey neutral, so the
+     grain darkens and lightens in equal measure: texture without making
+     the page lighter. Inline SVG, so there is no file to download. */
+  .page-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.65%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22/%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%221.6%22%20intercept%3D%22-.3%22/%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%221.6%22%20intercept%3D%22-.3%22/%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%221.6%22%20intercept%3D%22-.3%22/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23n%29%22/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+</style>

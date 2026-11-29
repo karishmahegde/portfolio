@@ -1,10 +1,11 @@
 ---
 /**
- * Shared page shell: <head>, skip link, navbar and the main landmark.
- * The background, pointer glow and custom cursor are added in later stages.
+ * Shared page shell: <head>, page background, skip link, navbar and the
+ * main landmark. The custom cursor is added in a later stage.
  */
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
+import Background from '../components/Background.astro';
 import Navbar from '../components/Navbar';
 import { NAV_LINKS, RESUME_URL, SITE_NAME } from '../config/site';
 import logoImage from '../assets/logo.png';
@@ -37,6 +38,8 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
+    <Background />
+
     <!-- Appears only on keyboard focus; jumps past the navbar. -->
     <a href="#main" class="btn btn-primary sr-only-focusable fixed top-3 left-3 z-50">
       Skip to content

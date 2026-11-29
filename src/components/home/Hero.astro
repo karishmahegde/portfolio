@@ -62,8 +62,10 @@ for (let i = 0; i < words.length; ) {
 const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
 ---
 
+<!-- data-hero: the pointer-glow script below finds the section by it. -->
 <section
-  class="flex min-h-svh flex-col justify-center pt-[calc(var(--nav-height)+var(--spacing-5))] pb-5"
+  data-hero
+  class="hero-glow relative isolate flex min-h-svh flex-col justify-center pt-[calc(var(--nav-height)+var(--spacing-5))] pb-5"
 >
   <div class="wrap w-full">
     <div class="grid items-center gap-6 tablet:grid-cols-[1.45fr_1fr]">
@@ -125,7 +127,40 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
   </div>
 </section>
 
+<script>
+  // Pointer glow: the light follows the mouse inside the hero. Mouse and
+  // trackpad only, and not with reduced motion; otherwise the glow stays
+  // at its resting place (75% across, 35% down, set in the CSS).
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (hero && finePointer && !reducedMotion) {
+    hero.addEventListener('pointermove', (event) => {
+      const box = hero.getBoundingClientRect();
+      hero.style.setProperty('--glow-x', `${event.clientX - box.left}px`);
+      hero.style.setProperty('--glow-y', `${event.clientY - box.top}px`);
+    });
+  }
+</script>
+
 <style>
+  /* Pointer glow (guide: Components → Pointer glow): a 300px pale-pink
+     circle at 13%, fading out at 60%. The section is isolated, so z-index
+     -1 keeps the glow behind all hero content (text and photo) but above
+     the page background. */
+  .hero-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      300px circle at var(--glow-x, 75%) var(--glow-y, 35%),
+      var(--color-glow-hero),
+      transparent 60%
+    );
+  }
+
   /* Word mask: clips each word while it rises into place. The bottom
      padding, offset by a negative margin, leaves room for descenders
      (g, y, p) at the tight 1.05 line-height. */
