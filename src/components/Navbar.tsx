@@ -1,20 +1,9 @@
 /**
- * Site navbar (React island). Spec: style-guide.html, Components → Navbar.
+ * Site navbar (React island). Spec: style guide → Components → Navbar.
  *
- * Layout: logo left, page links centre, Resume (special button) right.
- * Sizes match the owner's previous site, as navbar exceptions to the
- * guide's scale: 12px Montserrat 500 links with 40px gaps, an 88px bar, a
- * 48px logo. Uses the site's .wrap container (1280px max, 28px side
- * padding, 24px on phones), so page content lines up under the logo.
- * Below 1024px the links and Resume move into a frosted panel opened by a
- * hamburger button.
- *
- * Why the frosted background is a separate layer and not on <header>:
- * an element with backdrop-filter becomes the "backdrop root" for its
- * children, so the mobile panel (a child) would stop blurring the page
- * behind it. Keeping the bar's background on a sibling layer lets the bar
- * and the panel each blur the page directly. It also means the 250ms
- * transition fades the layer's opacity instead of animating the blur.
+ * The frosted background is a sibling layer, not on <header>: an element
+ * with backdrop-filter becomes the backdrop root for its children, so the
+ * mobile panel inside it would stop blurring the page.
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { NavLink } from '../config/site';
@@ -29,21 +18,13 @@ interface Props {
 
 /** Scroll distance before the bar turns frosted. */
 const SCROLL_THRESHOLD = 24;
-/** Safari < 18 only supports the prefixed property. Set inline because the
- * CSS build step removes -webkit-backdrop-filter from stylesheets. */
+/** Safari < 18 needs the prefix; set inline because the CSS build strips it. */
 const SAFARI_BLUR = { WebkitBackdropFilter: 'blur(6px)' } as const;
 
-/**
- * Soft bottom edge (dark bar): instead of a hairline, the bar's background
- * layer runs 24px past the bar and fades out over its last 40px (mask), so
- * the tint and blur dissolve into the page. Not used on the light bar,
- * which gets an unblurred veil instead (see nav-veil-light), or while the
- * mobile menu is open, where the bar sits directly on the panel.
- */
+/** Dark bar only: the background runs 24px past the bar and fades out. */
 const SOFT_EDGE_FADE = 'linear-gradient(to bottom, #000 calc(100% - 40px), transparent)';
 const SOFT_EDGE = { ...SAFARI_BLUR, maskImage: SOFT_EDGE_FADE, WebkitMaskImage: SOFT_EDGE_FADE } as const;
 
-/** One bar of the menu icon, centred vertically in its 16px box. */
 const BAR =
   'absolute left-0 top-[calc(50%-0.875px)] h-[1.75px] w-full rounded-full bg-current transition-[translate,rotate,scale,opacity] duration-250 ease-in-out';
 
@@ -80,16 +61,13 @@ function DownloadIcon() {
 
 export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
   const [scrolled, setScrolled] = useState(false);
-  // True while the bar sits over a light section (Section tone="light");
-  // the bar then switches to its light look.
   const [overLight, setOverLight] = useState(false);
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
-  // Frosted after 24px of scroll. Also checks what is directly under the
-  // middle of the bar, so the tint can strengthen over light sections.
+  // Also checks what is under the bar, to switch to the light look.
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -103,9 +81,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // While the menu is open: lock page scroll, close on Escape (focus back to
-  // the button), on a click outside the navbar, or when the window widens
-  // past the mobile breakpoint.
+  // Open menu: lock scroll; close on Escape, outside click or widening.
   useEffect(() => {
     if (!open) return;
 
@@ -138,18 +114,11 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     };
   }, [open]);
 
-  // The bar is frosted when scrolled, and always while the menu is open so
-  // the bar and the panel below it match.
   const frosted = scrolled || open;
-  // Light look over light sections. The open mobile menu stays dark.
   const light = overLight && !open;
 
-  // Link colours. Current page: electric blue, no underline (owner's choice,
-  // as on the previous site). Note: electric on the dark bar is 3.5:1, below
-  // 4.5:1 for 12px text, and colour is the only visual cue; aria-current
-  // still marks it for screen readers. On the light bar electric is 4.7:1.
-  // Hover: pale pink on the dark bar, rose on the light bar (pale pink
-  // fails on off-white).
+  // Current page on the dark bar is 3.5:1, below AA on purpose (accepted
+  // in the guide); aria-current still marks it.
   const linkClass = (href: string, size: 'bar' | 'menu') => {
     const current = isCurrent(href, currentPath);
     const onLight = size === 'bar' && light;
@@ -166,7 +135,6 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
 
   return (
     <header ref={headerRef} className="fixed inset-x-0 top-0 z-40 isolate">
-      {/* Bar background: transparent at the top, frosted after scrolling. */}
       <div
         aria-hidden="true"
         style={open || light ? SAFARI_BLUR : SOFT_EDGE}
@@ -178,7 +146,6 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
         ].join(' ')}
       />
 
-      {/* Light bar only: unblurred off-white veil below the bar. */}
       <div
         aria-hidden="true"
         className={[
@@ -223,16 +190,8 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
           aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((value) => !value)}
         >
-          {/* Menu icon, sized to balance the logo (owner's request;
-              larger than the guide's 24px nav icons): three 21px bars, 1.75px
-              thick, 7px apart. Opening morphs it into a cross with CSS only:
-              the outer bars slide to the middle and rotate 45deg, the middle
-              bar fades. Diagonal lines anti-alias and look thinner than
-              horizontal ones at the same 1.75px, so the cross bars are
-              thickened 15% (scale-y) to match visually. 250ms, matching the
-              bar's fade; instant with reduced
-              motion (global rule). Tailwind v4 uses the separate translate /
-              rotate properties, so those are what transition. */}
+          {/* Diagonals look thinner than horizontals, so the cross bars
+              are thickened 15% (scale-y). */}
           <span aria-hidden="true" className="relative block h-[16px] w-[21px]">
             <span
               className={[
@@ -251,11 +210,8 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
         </button>
       </nav>
 
-      {/* Mobile menu panel (below 1024px). Always in the page so CSS can
-          animate both opening and closing: it fades in and slides down 8px
-          over 250ms, and reverses on close. While closed it is invisible and
-          inert, so its links can't be focused or read. Reduced motion: the
-          global rule makes it switch instantly. */}
+      {/* Always rendered so CSS can animate closing too; inert while
+          closed. */}
       <div
         id={menuId}
         inert={!open}
