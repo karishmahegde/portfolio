@@ -1,38 +1,19 @@
 ---
 /**
- * Homepage hero (style guide: Layout → Hero, Components → Hero).
- * Copy from the blueprint's "Homepage copy", with the owner's later edits
- * (tag line wording; About is now the primary action): greeting, headline, tag line,
- * one primary action and one text link. Text on the left, the owner's arch
- * photo on the right; one column below 720px with the photo centred below the text.
+ * Homepage hero. Spec: style guide → Layout → Hero, Components → Hero.
  *
- * Headline accents: "user-centric" in pale-pink italic (the real Newsreader
- * italic) and "AI systems" in bright blue, kept on one line.
- *
- * The text animation is pure CSS (no JavaScript), so it starts at first
- * paint:
- * - Headline, by word: each word rises a full line height through a
- *   clipping mask while fading in (0.8s each, 50ms apart, quart-out).
- * - Sequence: greeting (0s), headline words (from 0.08s), tag line
- *   (0.6s), actions (0.75s). The tag line and actions start while the
- *   headline is still rising, so no empty gap shows below it. The photo fades in quickly (no movement):
- *   0.5s, from the start.
- * - Real text: the <h1> is the full sentence as normal text, split into
- *   word spans with real spaces; nothing is hidden from screen readers.
- * - Reduced motion: the global rule removes the animations, and everything
- *   shows in its final state.
+ * The animation is pure CSS so it starts at first paint. The <h1> stays
+ * the full sentence as real text (words are spans with real spaces), so
+ * screen readers read it normally.
  */
 import { Image } from 'astro:assets';
 import profile from '../../assets/profile.png';
 
-// The greeting and the action labels are stored in normal case and capitalised by
-// CSS; the tag line is stored as it appears.
 const greeting = "Hi, I'm Karishma.";
 const headline =
   'I build user-centric applications powered by AI systems that are secure by design.';
-const tagLine = 'RESPONSIBLE AI R&D · FULL-STACK ENGINEERING';
 
-// Accent phrases and their classes. Each phrase is also kept on one line.
+// Accent phrases are kept on one line.
 const accents: Record<string, string> = {
   'user-centric': 'hero-italic text-pink',
   'AI systems': 'text-bright',
@@ -41,11 +22,9 @@ const accents: Record<string, string> = {
 // Timing (seconds).
 const HEADLINE_START = 0.08;
 const WORD_STAGGER = 0.05;
-const TAGS_START = 0.6;
-const ACTIONS_START = 0.75;
+const ACTIONS_START = 0.6;
 
-// Split the headline into groups of words: an accent phrase is one group
-// (so it never breaks across lines), every other word is its own group.
+// Group the words: an accent phrase is one group, other words one each.
 const words = headline.split(' ');
 const bare = (w: string) => w.replace(/[.,!?;:]+$/, '');
 type Group = { words: string[]; start: number; accent?: string };
@@ -63,14 +42,13 @@ for (let i = 0; i < words.length; ) {
 const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
 ---
 
-<!-- data-hero: the pointer-glow script below finds the section by it. -->
 <section
   data-hero
-  class="hero-glow relative isolate flex min-h-svh flex-col justify-center pt-[calc(var(--nav-height)+var(--spacing-5))] pb-5"
+  class="hero-glow relative isolate flex min-h-svh flex-col justify-center py-[calc(var(--nav-height)+var(--spacing-5))]"
 >
   <div class="wrap w-full">
     <div class="grid items-center gap-6 tablet:grid-cols-[1.45fr_1fr]">
-      <!-- From 1024px the text starts at the logo's centre (24px in). -->
+      <!-- Lines the text up with the logo's centre. -->
       <div class="nav:pl-4">
         <p class="hero-fade hero-greeting mb-3 text-greeting text-pink uppercase" style={delay(0)}>
           {greeting}
@@ -101,37 +79,30 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
           }
         </h1>
 
-        <p class="hero-fade mt-6 text-ui leading-[1.6] text-muted" style={delay(TAGS_START)}>
-          {tagLine}
-        </p>
-
-        <div class="hero-fade mt-4 flex flex-wrap items-center gap-5" style={delay(ACTIONS_START)}>
+        <div class="hero-fade mt-6 flex flex-wrap items-center gap-5" style={delay(ACTIONS_START)}>
           <a href="/about" class="btn btn-primary">About</a>
           <a href="/works" class="text-link-ui">My Work</a>
         </div>
       </div>
 
-      <!-- The arch photo, shown whole: no ring, crop or filter. It fades in. Up to 280px
-           on phones (below the text), 420px from 720px. It is the first
-           large image, so it loads eagerly with high priority. -->
+      <!-- First large image on the page, so it loads eagerly. -->
       <Image
         src={profile}
         alt="Karishma Hegde"
-        widths={[280, 420, 560, 840, 1024]}
-        sizes="(min-width: 720px) 420px, 280px"
+        widths={[340, 420, 680, 840, 1024]}
+        sizes="(min-width: 720px) 420px, 340px"
         format="webp"
         loading="eager"
         fetchpriority="high"
-        class="hero-photo h-auto w-full max-w-[280px] justify-self-center tablet:max-w-[420px]"
+        class="hero-photo h-auto w-full max-w-[340px] justify-self-center tablet:max-w-[420px]"
       />
     </div>
   </div>
 </section>
 
 <script>
-  // Pointer glow: the light follows the mouse inside the hero. Mouse and
-  // trackpad only, and not with reduced motion; otherwise the glow stays
-  // at its resting place (75% across, 35% down, set in the CSS).
+  // Pointer glow follows the mouse; touch and reduced motion keep it at
+  // its resting place from the CSS.
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -145,10 +116,8 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
 </script>
 
 <style>
-  /* Pointer glow (guide: Components → Pointer glow): a 300px pale-pink
-     circle at 13%, fading out at 60%. The section is isolated, so z-index
-     -1 keeps the glow behind all hero content (text and photo) but above
-     the page background. */
+  /* The section is isolated, so z-index -1 puts the glow behind the
+     content but above the page background. */
   .hero-glow::before {
     content: "";
     position: absolute;
@@ -162,9 +131,8 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
     );
   }
 
-  /* Word mask: clips each word while it rises into place. The bottom
-     padding, offset by a negative margin, leaves room for descenders
-     (g, y, p) at the tight 1.05 line-height. */
+  /* Clips each rising word. The padding/negative margin keeps
+     descenders from being cut at the tight line-height. */
   .word-mask {
     display: inline-block;
     overflow: hidden;
@@ -173,8 +141,6 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
     margin-bottom: -0.14em;
   }
 
-  /* Headline words: rise a full line height through the mask while fading
-     in. Quart-out easing: quick start, long soft settle. */
   .hero-word {
     display: inline-block;
     animation: hero-word-rise 0.8s cubic-bezier(0.25, 1, 0.5, 1) both;
@@ -190,24 +156,19 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
     }
   }
 
-  /* Italic accent word. The word mask clips, so the slanted letters get a
-     little room on the right. */
+  /* Room on the right so the mask doesn't clip the italic slant. */
   .hero-italic {
     font-style: italic;
     padding-right: 0.08em;
     margin-right: -0.08em;
   }
 
-  /* Greeting, tag line and actions: a gentle 12px fade-rise. The
-     greeting is quicker, so the headline follows it promptly. */
   .hero-fade {
     animation: hero-fade-rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
   }
   .hero-greeting {
     animation-duration: 0.35s;
   }
-  /* Photo: a short, plain fade with no movement (a large image rising
-     reads as heavy). Just a touch, so the photo is there almost at once. */
   .hero-photo {
     animation: hero-photo-fade 0.5s ease both;
   }
