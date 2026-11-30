@@ -1,14 +1,8 @@
 ---
 /**
- * Page background (style guide: Components → Background). One fixed layer
- * behind every page: the background colour, still "shadow clouds", a plum
- * cloud and a fine grain. Nothing in it moves. Light sections and the rose band
- * cover it with their own backgrounds.
- *
- * The clouds are sized and placed relative to the screen (vmax, vh, vw),
- * so they sit in the same places on every page and at every size. Three
- * are darker than the background; the fourth, in the lower right, is the
- * plum pop of colour.
+ * Fixed page background behind every page. Spec: style guide →
+ * Components → Background. Clouds use vmax/vh/vw so they sit in the same
+ * places at every size.
  */
 ---
 
@@ -20,8 +14,8 @@
 </div>
 
 <style>
-  /* Its own background colour matters: the grain blends against it. On a
-     transparent layer the overlay grain would lighten the page. */
+  /* Needs its own colour: on a transparent layer the grain would lighten
+     the page. */
   .page-background {
     position: fixed;
     inset: 0;
@@ -46,7 +40,6 @@
     left: 10vw;
     bottom: -45vmax;
   }
-  /* Smaller, behind the top right of the hero headline. */
   .cloud-headline {
     width: 60vmax;
     height: 60vmax;
@@ -54,9 +47,7 @@
     top: calc(30vh - 30vmax);
   }
 
-  /* Plum cloud: the one pop of colour. The palette's rose at 35% in the
-     lower-right corner reads as a dusky plum over the background. Kept
-     away from the headline. */
+  /* Rose at 35%. */
   .cloud-plum {
     width: 70vmax;
     height: 70vmax;
@@ -65,10 +56,8 @@
     background: radial-gradient(closest-side, rgb(115 63 72 / 0.35), transparent);
   }
 
-  /* Grain: grey noise (feTurbulence, desaturated, contrast raised) in
-     overlay blend at full strength. Overlay keeps mid-grey neutral, so the
-     grain darkens and lightens in equal measure: texture without making
-     the page lighter. Inline SVG, so there is no file to download. */
+  /* Grey noise in overlay blend: darkens and lightens equally, so it adds
+     texture without lightening the page. */
   .page-background::after {
     content: "";
     position: absolute;
