@@ -1,0 +1,67 @@
+---
+/**
+ * Page section: the guide's padding and the shared container.
+ * spacious gives extra padding (used by the homepage Profile).
+ * tone="light" paints off-white; the navbar looks for .tone-light to
+ * switch to its light bar. Light sections also get the blue pointer glow.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'section'> & {
+  tone?: 'dark' | 'light';
+  spacious?: boolean;
+};
+
+const { tone = 'dark', spacious = false, class: className, ...rest } = Astro.props;
+const light = tone === 'light';
+---
+
+<section
+  class:list={[
+    spacious ? 'py-8 tablet:py-[160px]' : 'py-7 tablet:py-8',
+    { 'tone-light light-glow relative isolate bg-offwhite text-maroon': light },
+    className,
+  ]}
+  data-light-glow={light ? '' : undefined}
+  {...rest}
+>
+  <div class="wrap">
+    <slot />
+  </div>
+</section>
+
+<script>
+  // The glow rests off-screen (-999px), so without a mouse it never shows.
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (finePointer && !reducedMotion) {
+    for (const section of document.querySelectorAll<HTMLElement>('[data-light-glow]')) {
+      section.addEventListener('pointermove', (event) => {
+        const box = section.getBoundingClientRect();
+        section.style.setProperty('--glow-x', `${event.clientX - box.left}px`);
+        section.style.setProperty('--glow-y', `${event.clientY - box.top}px`);
+      });
+      section.addEventListener('pointerleave', () => {
+        section.style.removeProperty('--glow-x');
+        section.style.removeProperty('--glow-y');
+      });
+    }
+  }
+</script>
+
+<style>
+  /* The section is isolated, so z-index -1 keeps the glow behind its
+     content but above its off-white background. */
+  .light-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      300px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--color-glow-light),
+      transparent 60%
+    );
+  }
+</style>
