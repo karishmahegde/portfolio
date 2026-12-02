@@ -2,7 +2,7 @@
 /**
  * "Areas of focus" band. Spec: style guide → Components → Focus band.
  *
- * From 720px the panels (65% of the screen tall) pin below the navbar
+ * From 720px the panels (72% of the screen tall) pin below the navbar
  * and a small script slides the panels sideways as the page scrolls. The
  * section's extra height is the scroll distance that drives it. On phones
  * it is a plain list.
@@ -12,7 +12,7 @@
 const areas = [
   {
     title: 'AI engineering & security',
-    text: 'Multi-agent orchestration with human-in-the-loop guardrails, RAG-based chatbots, agent observability, AI security and governance, and privacy-preserving ML.',
+    text: 'Multi-agent orchestration with human-in-the-loop guardrails, RAG-based chatbots, agent observability, governance and privacy-preserving machine learning.',
   },
   {
     title: 'Full-stack development',
@@ -20,7 +20,7 @@ const areas = [
   },
   {
     title: 'Affective computing',
-    text: 'Emotion-aware AI for emotional support: published survey covers systems, datasets, evaluation and the ethics of building empathetic, inclusive applications.',
+    text: 'Emotion-aware AI for emotional support: a published survey covering systems, datasets, evaluation and the ethics of building empathetic, inclusive applications.',
   },
 ];
 
@@ -201,14 +201,14 @@ const total = pad(areas.length);
   }
 
   /* From 720px every description takes the height of the longest one
-     (four lines in the narrower tablet panels, three from 1024px), so the
-     titles line up across panels. */
+     (four lines until the panels are wide enough for three, at 1280px), so
+     the titles line up across panels. */
   @media (min-width: 720px) {
     .focus-text {
       min-height: 4lh;
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .focus-text {
       min-height: 3lh;
     }
@@ -218,7 +218,7 @@ const total = pad(areas.length);
     /* Height = strip + its sideways travel + bottom padding. Panels are
        60vw (50vw from 1024px), so four of them travel 140vw (100vw). */
     .focus {
-      --band-height: max(480px, 65svh);
+      --band-height: max(520px, 72svh);
       --travel: 140vw;
       box-sizing: border-box;
       /* No top padding: Profile's 160px above is the gap, so the cream
