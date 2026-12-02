@@ -9,7 +9,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { NavLink } from '../config/site';
 
 interface Props {
-  currentPath: string;
   links: NavLink[];
   resumeUrl: string;
   /** Optimised logo from astro:assets (48px, 1x to 3x). */
@@ -31,15 +30,16 @@ const BAR =
 /** Matches --breakpoint-nav in global.css. */
 const NAV_QUERY = '(min-width: 1024px)';
 
-function normalise(path: string) {
-  return path.length > 1 ? path.replace(/\/+$/, '') : path;
-}
-
-/** Home matches only "/". Other links also match their sub-pages (e.g. /works/petpals). */
-function isCurrent(href: string, currentPath: string) {
-  const path = normalise(currentPath);
-  if (href === '/') return path === '/';
-  return path === href || path.startsWith(`${href}/`);
+/** The section being read: the last linked section whose top has passed a
+ *  line a third of the way down the screen. */
+function sectionInView(links: NavLink[]) {
+  const line = window.innerHeight / 3;
+  let current = links[0]?.id ?? '';
+  for (const link of links) {
+    const el = document.getElementById(link.id);
+    if (el && el.getBoundingClientRect().top <= line) current = link.id;
+  }
+  return current;
 }
 
 function DownloadIcon() {
@@ -59,8 +59,9 @@ function DownloadIcon() {
   );
 }
 
-export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
+export default function Navbar({ links, resumeUrl, logo }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const [currentId, setCurrentId] = useState(links[0]?.id ?? '');
   const [overLight, setOverLight] = useState(false);
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -71,6 +72,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_THRESHOLD);
+      setCurrentId(sectionInView(links));
       const bar = headerRef.current?.getBoundingClientRect();
       if (!bar) return;
       const under = document.elementsFromPoint(window.innerWidth / 2, bar.top + bar.height / 2);
@@ -82,7 +84,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [links]);
 
   // Open menu: lock scroll; close on Escape, outside click or widening.
   useEffect(() => {
@@ -120,15 +122,13 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
   const frosted = scrolled || open;
   const light = overLight && !open;
 
-  // Current page on the dark bar is 3.5:1, below AA on purpose (accepted
-  // in the guide); aria-current still marks it.
-  const linkClass = (href: string, size: 'bar' | 'menu') => {
-    const current = isCurrent(href, currentPath);
+  const linkClass = (id: string, size: 'bar' | 'menu') => {
+    const current = id === currentId;
     const onLight = size === 'bar' && light;
     return [
       'whitespace-nowrap font-body uppercase transition-colors duration-250',
       size === 'bar' ? 'text-ui font-medium' : 'block py-2 text-menu font-normal tracking-ui',
-      // Current page on the light bar: ink with a pink underline, since
+      // Current section on the light bar: ink with a pink underline, since
       // pink text on cream is only 1.9:1.
       current
         ? onLight
@@ -168,11 +168,11 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
 
         <ul className="hidden items-center gap-[40px] nav:flex">
           {links.map((link) => (
-            <li key={link.href}>
+            <li key={link.id}>
               <a
-                href={link.href}
-                className={linkClass(link.href, 'bar')}
-                aria-current={isCurrent(link.href, currentPath) ? 'page' : undefined}
+                href={`#${link.id}`}
+                className={linkClass(link.id, 'bar')}
+                aria-current={link.id === currentId ? 'location' : undefined}
               >
                 {link.label}
               </a>
@@ -232,11 +232,11 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
         <div className="wrap py-5">
           <ul className="flex flex-col gap-1">
             {links.map((link) => (
-              <li key={link.href}>
+              <li key={link.id}>
                 <a
-                  href={link.href}
-                  className={linkClass(link.href, 'menu')}
-                  aria-current={isCurrent(link.href, currentPath) ? 'page' : undefined}
+                  href={`#${link.id}`}
+                  className={linkClass(link.id, 'menu')}
+                  aria-current={link.id === currentId ? 'location' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

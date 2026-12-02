@@ -2,8 +2,10 @@
 /**
  * Page section: the guide's padding and the shared container.
  * spacious gives extra padding (used by the homepage Profile).
- * tone="light" paints off-white; the navbar looks for .tone-light to
- * switch to its light bar. Light sections also get the blue pointer glow.
+ * tone="light" paints cream; the navbar looks for .tone-light to
+ * switch to its light bar. Light sections also get the pointer glow.
+ * A section with an id is a link target: links land on its content (the
+ * label) 32px below the bar, not on its top edge.
  */
 import type { HTMLAttributes } from 'astro/types';
 
@@ -20,6 +22,7 @@ const light = tone === 'light';
   class:list={[
     spacious ? 'py-8 tablet:py-[160px]' : 'py-7 tablet:py-8',
     { 'tone-light light-glow relative isolate bg-cream text-ink': light },
+    { 'land-on-content': rest.id && !spacious, 'land-on-content-spacious': rest.id && spacious },
     className,
   ]}
   data-light-glow={light ? '' : undefined}

@@ -48,7 +48,6 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
 
     <Navbar
       client:load
-      currentPath={Astro.url.pathname}
       links={NAV_LINKS}
       resumeUrl={RESUME_URL}
       logo={{ src: logo.src, srcSet: logo.srcSet.attribute }}

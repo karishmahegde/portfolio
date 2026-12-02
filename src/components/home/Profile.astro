@@ -26,7 +26,7 @@ const delay = (seconds: number) => `transition-delay: ${seconds.toFixed(2)}s`;
 const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
 ---
 
-<Section tone="light" spacious aria-labelledby="profile-label" data-reveal>
+<Section id="about" tone="light" spacious aria-labelledby="profile-label" data-reveal>
   <div class="grid gap-5 tablet:grid-cols-[220px_1fr] tablet:grid-rows-[auto_1fr] tablet:gap-x-4">
     <!-- 2.6:1 contrast, below AA on purpose (accepted in the guide). -->
     <h2 id="profile-label" class="text-label text-section-label text-ink/40 uppercase">01 — Profile</h2>
@@ -100,10 +100,10 @@ const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 
     </div>
 
     <a
-      href="/about"
+      href="#about-me"
       class="label-link justify-self-start tablet:col-start-1 tablet:row-start-2 tablet:self-end"
     >
-      Full profile →
+      Read more →
     </a>
   </div>
 </Section>

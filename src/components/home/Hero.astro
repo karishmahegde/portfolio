@@ -43,6 +43,7 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
 ---
 
 <section
+  id="home"
   data-hero
   class="hero-glow relative isolate flex min-h-svh flex-col justify-center py-[calc(var(--nav-height)+var(--spacing-5))]"
 >
@@ -80,8 +81,8 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
         </h1>
 
         <div class="hero-fade mt-6 flex flex-wrap items-center gap-5" style={delay(ACTIONS_START)}>
-          <a href="/about" class="btn btn-primary">About</a>
-          <a href="/works" class="text-link-ui">My Work</a>
+          <a href="#about" class="btn btn-primary">About</a>
+          <a href="#work" class="text-link-ui">My Work</a>
         </div>
       </div>
 

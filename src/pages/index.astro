@@ -4,11 +4,20 @@ import Hero from '../components/home/Hero.astro';
 import Marquee from '../components/home/Marquee.astro';
 import Profile from '../components/home/Profile.astro';
 import FocusBand from '../components/home/FocusBand.astro';
+import SectionShell from '../components/home/SectionShell.astro';
 ---
 
+<!-- The whole site is this one page. The navbar links to the section ids
+     (src/config/site.ts); shells hold the place of sections not built yet. -->
 <BaseLayout>
   <Hero />
   <Marquee />
   <Profile />
   <FocusBand />
+  <SectionShell id="about-me" label="03 — About me" />
+  <SectionShell id="work" label="04 — Work" tone="light" />
+  <SectionShell id="skills" label="05 — Skills" />
+  <SectionShell id="research" label="06 — Research & Open Source" />
+  <SectionShell id="recognition" label="07 — Recognition" tone="light" />
+  <SectionShell id="contact" label="08 — Contact" />
 </BaseLayout>
