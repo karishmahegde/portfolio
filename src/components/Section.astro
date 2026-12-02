@@ -19,7 +19,7 @@ const light = tone === 'light';
 <section
   class:list={[
     spacious ? 'py-8 tablet:py-[160px]' : 'py-7 tablet:py-8',
-    { 'tone-light light-glow relative isolate bg-offwhite text-maroon': light },
+    { 'tone-light light-glow relative isolate bg-cream text-ink': light },
     className,
   ]}
   data-light-glow={light ? '' : undefined}
@@ -32,20 +32,32 @@ const light = tone === 'light';
 
 <script>
   // The glow rests off-screen (-999px), so without a mouse it never shows.
+  // It listens on the window, not the section, so it keeps following over
+  // the fixed navbar, and it is updated on scroll so it stays under a
+  // still mouse. Outside the section it goes back off-screen.
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (finePointer && !reducedMotion) {
-    for (const section of document.querySelectorAll<HTMLElement>('[data-light-glow]')) {
-      section.addEventListener('pointermove', (event) => {
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-light-glow]')];
+  if (sections.length && finePointer && !reducedMotion) {
+    let pointer: { x: number; y: number } | null = null;
+    const update = () => {
+      if (!pointer) return;
+      for (const section of sections) {
         const box = section.getBoundingClientRect();
-        section.style.setProperty('--glow-x', `${event.clientX - box.left}px`);
-        section.style.setProperty('--glow-y', `${event.clientY - box.top}px`);
-      });
-      section.addEventListener('pointerleave', () => {
-        section.style.removeProperty('--glow-x');
-        section.style.removeProperty('--glow-y');
-      });
-    }
+        if (pointer.y >= box.top && pointer.y <= box.bottom) {
+          section.style.setProperty('--glow-x', `${pointer.x - box.left}px`);
+          section.style.setProperty('--glow-y', `${pointer.y - box.top}px`);
+        } else {
+          section.style.removeProperty('--glow-x');
+          section.style.removeProperty('--glow-y');
+        }
+      }
+    };
+    window.addEventListener('pointermove', (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      update();
+    }, { passive: true });
+    window.addEventListener('scroll', update, { passive: true });
   }
 </script>
 
@@ -59,8 +71,8 @@ const light = tone === 'light';
     z-index: -1;
     pointer-events: none;
     background: radial-gradient(
-      300px circle at var(--glow-x, -999px) var(--glow-y, -999px),
-      var(--color-glow-light),
+      200px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--glow-light),
       transparent 60%
     );
   }
