@@ -1,0 +1,257 @@
+---
+/**
+ * "What I work on" band. Spec: style guide → Components → Focus band.
+ *
+ * From 720px the panels (65% of the screen tall) pin below the navbar
+ * and a small script slides the panels sideways as the page scrolls. The
+ * section's extra height is the scroll distance that drives it. On phones
+ * it is a plain list.
+ */
+// Areas chosen by the owner (2026-12-02). Descriptions drafted from the
+// blueprint's focus areas and research section; awaiting the owner's OK.
+const areas = [
+  {
+    title: 'AI engineering & security',
+    text: 'Multi-agent orchestration with human-in-the-loop guardrails, RAG-based chatbots, agent observability, AI security and governance, and privacy-preserving ML.',
+  },
+  {
+    title: 'Full-stack development',
+    text: 'Enterprise platforms, mobile apps, real-time systems, APIs and microservices.',
+  },
+  {
+    title: 'Affective computing',
+    text: 'Emotion-aware AI for emotional support: published survey covers systems, datasets, evaluation and the ethics of building empathetic, inclusive applications.',
+  },
+];
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(areas.length);
+---
+
+<!-- From 720px: cream above and below, the panels on a solid ink strip
+     (like the owner's reference). On phones the whole band is ink. -->
+<section data-focus aria-labelledby="focus-title" class="focus tone-light bg-ink text-cream tablet:bg-cream">
+  <div data-focus-pin class="focus-pin tone-dark bg-ink">
+    <div data-focus-track class="tablet:flex tablet:h-full tablet:w-max">
+      <div class="focus-panel">
+        <p class="text-label text-cream/68 uppercase">02 — Focus</p>
+        <h2 id="focus-title" class="mt-3 font-display text-section">
+          What I <em class="text-pink">work on</em>
+        </h2>
+      </div>
+
+      <ol class="contents">
+        {
+          areas.map((area, i) => (
+            <li class="focus-panel focus-area">
+              <span aria-hidden="true" class="focus-number font-display">
+                {pad(i + 1)}
+              </span>
+              <span aria-hidden="true" class="focus-rail">
+                <span class="focus-count text-label text-cream/68">
+                  {pad(i + 1)} / {total}
+                </span>
+              </span>
+              <div class="focus-body">
+                <h3 class="font-display text-panel text-steel-light">{area.title}</h3>
+                <p class="focus-text mt-3 max-w-[36em] text-small text-cream/68">{area.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-focus]');
+  const track = section?.querySelector<HTMLElement>('[data-focus-track]');
+  const pinned = window.matchMedia('(min-width: 720px)');
+
+  if (section && track) {
+    const pin = section.querySelector<HTMLElement>('[data-focus-pin]')!;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!pinned.matches) {
+        track.style.transform = '';
+        return;
+      }
+      // How far the sticky strip has moved down its section, from 0 to 1.
+      const { paddingTop, paddingBottom } = getComputedStyle(section);
+      const start = parseFloat(paddingTop);
+      const offset = pin.getBoundingClientRect().top - section.getBoundingClientRect().top - start;
+      const room = section.clientHeight - start - parseFloat(paddingBottom) - pin.offsetHeight;
+      const progress = Math.min(Math.max(offset / room, 0), 1);
+      const travel = track.scrollWidth - pin.clientWidth;
+      track.style.transform = `translateX(${-progress * travel}px)`;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+
+    // Pointer glows, as on the rest of the page: one on the cream around
+    // the strip, one on the ink strip. Window listeners, so they follow
+    // over the navbar and stay under a still mouse while scrolling. Off-
+    // screen (-999px) whenever the mouse is outside their area.
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (finePointer && !reducedMotion) {
+      let pointer: { x: number; y: number } | null = null;
+      const place = (el: HTMLElement) => {
+        const box = el.getBoundingClientRect();
+        const inside =
+          pointer &&
+          pointer.x >= box.left &&
+          pointer.x <= box.right &&
+          pointer.y >= box.top &&
+          pointer.y <= box.bottom;
+        el.style.setProperty('--glow-x', inside ? `${pointer!.x - box.left}px` : '-999px');
+        el.style.setProperty('--glow-y', inside ? `${pointer!.y - box.top}px` : '-999px');
+      };
+      const glow = () => {
+        place(section);
+        place(pin);
+      };
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          pointer = { x: event.clientX, y: event.clientY };
+          glow();
+        },
+        { passive: true },
+      );
+      window.addEventListener('scroll', glow, { passive: true });
+    }
+  }
+</script>
+
+<style>
+  /* Pointer glows (see the script). Each element is isolated, so z-index
+     -1 puts the glow above its own background but behind its content. */
+  .focus,
+  .focus-pin {
+    position: relative;
+    isolation: isolate;
+  }
+  .focus::before,
+  .focus-pin::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      200px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--glow),
+      transparent 60%
+    );
+  }
+  .focus {
+    --glow: var(--glow-light);
+  }
+  .focus-pin {
+    --glow: var(--glow-hero);
+  }
+  .focus-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--spacing-7) var(--spacing-5);
+  }
+  /* Area card: the big faded number across the top; below it a thin line
+     with the small counter turned sideways on its left; the title (light
+     steel) and text at the bottom, right of the line. */
+  .focus-area {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--spacing-5);
+    min-height: 420px;
+    border-top: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
+  }
+  .focus-number {
+    grid-column: 1 / -1;
+    margin-left: -0.06em;
+    font-size: clamp(6rem, 14vw, 11rem); /* 96 to 176px */
+    line-height: 0.8;
+    color: color-mix(in srgb, var(--color-cream) 12%, transparent);
+  }
+  .focus-rail {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    margin-top: var(--spacing-4);
+    border-right: 1px solid var(--color-pink);
+  }
+  .focus-count {
+    margin-right: var(--spacing-2);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .focus-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  /* From 720px every description takes the height of the longest one
+     (four lines in the narrower tablet panels, three from 1024px), so the
+     titles line up across panels. */
+  @media (min-width: 720px) {
+    .focus-text {
+      min-height: 4lh;
+    }
+  }
+  @media (min-width: 1024px) {
+    .focus-text {
+      min-height: 3lh;
+    }
+  }
+
+  @media (min-width: 720px) {
+    /* Height = strip + its sideways travel + bottom padding. Panels are
+       60vw (50vw from 1024px), so four of them travel 140vw (100vw). */
+    .focus {
+      --band-height: max(480px, 65svh);
+      --travel: 140vw;
+      box-sizing: border-box;
+      /* No top padding: Profile's 160px above is the gap, so the cream
+         doesn't double up. */
+      height: calc(var(--band-height) + var(--travel) + var(--spacing-8));
+      padding-bottom: var(--spacing-8);
+    }
+    /* Centred in the whole screen: the light navbar over the cream reads
+       as part of the space above, so centring below it looked top-heavy.
+       Never higher than just under the navbar on short screens. */
+    .focus-pin {
+      position: sticky;
+      top: max(calc(var(--nav-height) + var(--spacing-3)), calc((100svh - var(--band-height)) / 2));
+      height: var(--band-height);
+      overflow: hidden;
+    }
+    .focus-panel {
+      width: 60vw;
+      flex-shrink: 0;
+      padding: var(--spacing-6);
+    }
+    .focus-area {
+      min-height: 0;
+      border-top: 0;
+      border-left: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
+    }
+  }
+  @media (min-width: 1024px) {
+    .focus {
+      --travel: 100vw;
+    }
+    .focus-panel {
+      width: 50vw;
+    }
+  }
+</style>
