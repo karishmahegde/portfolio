@@ -10,7 +10,6 @@
   <i class="cloud cloud-top-left"></i>
   <i class="cloud cloud-bottom"></i>
   <i class="cloud cloud-headline"></i>
-  <i class="cloud cloud-plum"></i>
 </div>
 
 <style>
@@ -22,7 +21,7 @@
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    background-color: var(--color-maroon);
+    background-color: var(--color-ink);
   }
 
   .cloud {
@@ -30,7 +29,7 @@
     width: 90vmax;
     height: 90vmax;
     border-radius: 50%;
-    background: radial-gradient(closest-side, var(--color-maroon-shadow), transparent);
+    background: radial-gradient(closest-side, var(--color-ink-deep), transparent);
   }
   .cloud-top-left {
     left: -25vmax;
@@ -45,15 +44,6 @@
     height: 60vmax;
     left: calc(50vw - 42vmax);
     top: calc(30vh - 30vmax);
-  }
-
-  /* Rose at 35%. */
-  .cloud-plum {
-    width: 70vmax;
-    height: 70vmax;
-    right: -30vmax;
-    bottom: -35vmax;
-    background: radial-gradient(closest-side, rgb(115 63 72 / 0.35), transparent);
   }
 
   /* Grey noise in overlay blend: darkens and lightens equally, so it adds

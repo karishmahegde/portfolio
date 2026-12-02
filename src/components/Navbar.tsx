@@ -74,7 +74,10 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
       const bar = headerRef.current?.getBoundingClientRect();
       if (!bar) return;
       const under = document.elementsFromPoint(window.innerWidth / 2, bar.top + bar.height / 2);
-      setOverLight(under.some((el) => el.closest('.tone-light') !== null));
+      // The innermost marked area wins, so a dark area (.tone-dark) inside
+      // a light area keeps the dark look.
+      const area = under.map((el) => el.closest('.tone-light, .tone-dark')).find(Boolean);
+      setOverLight(area?.classList.contains('tone-light') ?? false);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -125,11 +128,15 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     return [
       'whitespace-nowrap font-body uppercase transition-colors duration-250',
       size === 'bar' ? 'text-ui font-medium' : 'block py-2 text-menu font-normal tracking-ui',
+      // Current page on the light bar: ink with a pink underline, since
+      // pink text on cream is only 1.9:1.
       current
-        ? 'text-electric'
+        ? onLight
+          ? 'text-ink underline decoration-pink decoration-2 underline-offset-[6px]'
+          : 'text-pink'
         : onLight
-          ? 'text-maroon hover:text-rose'
-          : 'text-offwhite hover:text-pink',
+          ? 'text-ink hover:text-steel'
+          : 'text-cream hover:text-steel-light',
     ].join(' ');
   };
 
@@ -183,7 +190,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
           type="button"
           className={[
             'inline-flex size-[44px] items-center justify-center rounded-full transition-colors duration-250 nav:hidden',
-            light ? 'text-maroon' : 'text-offwhite',
+            light ? 'text-ink' : 'text-cream',
           ].join(' ')}
           aria-expanded={open}
           aria-controls={menuId}
@@ -217,7 +224,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
         inert={!open}
         style={SAFARI_BLUR}
         className={[
-          'nav-frosted nav-frosted-strong backdrop-blur-[6px] absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-height))] overflow-y-auto border-b border-line nav:hidden',
+          'nav-frosted nav-frosted-strong backdrop-blur-[6px] absolute inset-x-0 top-full max-h-[calc(100dvh-var(--nav-height))] overflow-y-auto border-b border-cream/12 nav:hidden',
           'transition-[opacity,translate,visibility] duration-250 ease-in-out',
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
         ].join(' ')}

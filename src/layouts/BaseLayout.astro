@@ -1,12 +1,13 @@
 ---
 /**
  * Shared page shell: <head>, page background, skip link, navbar and the
- * main landmark. The custom cursor is added in a later stage.
+ * main landmark, and the custom cursor.
  */
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Background from '../components/Background.astro';
 import Navbar from '../components/Navbar';
+import CustomCursor from '../components/CustomCursor';
 import { NAV_LINKS, RESUME_URL, SITE_NAME } from '../config/site';
 import logoImage from '../assets/logo.png';
 
@@ -52,6 +53,9 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
       resumeUrl={RESUME_URL}
       logo={{ src: logo.src, srcSet: logo.srcSet.attribute }}
     />
+
+    <!-- Mouse and trackpad only; touch devices never load its JS. -->
+    <CustomCursor client:media="(pointer: fine)" />
 
     <main id="main">
       <slot />

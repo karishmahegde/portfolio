@@ -16,7 +16,7 @@ const headline =
 // Accent phrases are kept on one line.
 const accents: Record<string, string> = {
   'user-centric': 'hero-italic text-pink',
-  'AI systems': 'text-bright',
+  'AI systems': 'text-steel-light',
 };
 
 // Timing (seconds).
@@ -102,16 +102,33 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
 
 <script>
   // Pointer glow follows the mouse; touch and reduced motion keep it at
-  // its resting place from the CSS.
+  // its resting place from the CSS. It listens on the window, not the
+  // hero, so it keeps following over the fixed navbar (which sits on top
+  // of the hero and would otherwise swallow the movements), and it is
+  // updated on scroll so it stays under a still mouse. Once the mouse is
+  // below the hero the glow moves off-screen, so it doesn't linger at the
+  // hero's edge.
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (hero && finePointer && !reducedMotion) {
-    hero.addEventListener('pointermove', (event) => {
+    let pointer: { x: number; y: number } | null = null;
+    const update = () => {
+      if (!pointer) return;
       const box = hero.getBoundingClientRect();
-      hero.style.setProperty('--glow-x', `${event.clientX - box.left}px`);
-      hero.style.setProperty('--glow-y', `${event.clientY - box.top}px`);
-    });
+      if (pointer.y < box.top || pointer.y > box.bottom) {
+        hero.style.setProperty('--glow-x', '-999px');
+        hero.style.setProperty('--glow-y', '-999px');
+        return;
+      }
+      hero.style.setProperty('--glow-x', `${pointer.x - box.left}px`);
+      hero.style.setProperty('--glow-y', `${pointer.y - box.top}px`);
+    };
+    window.addEventListener('pointermove', (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      update();
+    }, { passive: true });
+    window.addEventListener('scroll', update, { passive: true });
   }
 </script>
 
@@ -125,9 +142,17 @@ const delay = (seconds: number) => `animation-delay: ${seconds.toFixed(2)}s`;
     z-index: -1;
     pointer-events: none;
     background: radial-gradient(
-      300px circle at var(--glow-x, 75%) var(--glow-y, 35%),
-      var(--color-glow-hero),
+      200px circle at var(--glow-x, 75%) var(--glow-y, 35%),
+      var(--glow-hero),
       transparent 60%
+    );
+  }
+  /* Still corner glow: light coming in from the top right. */
+  .hero-glow {
+    background-image: radial-gradient(
+      640px 340px at 86% 0,
+      color-mix(in srgb, var(--color-steel-light) 28%, transparent),
+      transparent 72%
     );
   }
 

@@ -17,22 +17,20 @@
  * `bg-red-500`) don't exist. Comments give the guide's token names.
  */
 @theme {
+  /*
+   * Colour (guide: Colour). The palette is four colours plus two shades.
+   * Everything else is one of these at an opacity, written where it is
+   * used: secondary text is text-cream/68 on ink and text-ink/72 on cream;
+   * dividers are cream/12 (cards in the band: /18) on ink and ink/14 on
+   * cream.
+   */
   --color-*: initial;
-  --color-maroon: #180f0f; /* --color-bg-primary */
-  --color-maroon-shadow: #0f0809; /* --color-bg-shadow */
-  --color-offwhite: #f4efef; /* --color-text-primary */
-  --color-muted: rgb(244 239 239 / 0.65); /* --color-text-muted */
-  --color-muted-light: rgb(24 15 15 / 0.65); /* --color-text-muted-light */
-  --color-bright: #3e9bff; /* --color-action */
-  --color-deep: #1b62c2; /* --color-action-deep */
-  --color-electric: #0f5aff; /* --color-action-electric */
-  --color-rose: #733f48; /* --color-accent */
-  --color-pink: #e7b3bb; /* --color-accent-text */
-  --color-band-pink: #ecd5da; /* --color-accent-soft */
-  --color-line: rgb(244 239 239 / 0.1);
-  --color-line-light: rgb(24 15 15 / 0.14);
-  --color-glow-hero: rgb(231 179 187 / 0.13); /* --glow-hero */
-  --color-glow-light: rgb(62 155 255 / 0.16); /* --glow-light */
+  --color-ink: #0e1320; /* main background; text on cream */
+  --color-cream: #f2eadb; /* text on ink; light sections */
+  --color-pink: #e09ca1; /* the accent */
+  --color-steel: #3a4763; /* buttons and hover on cream */
+  --color-steel-light: #7786a5; /* steel on ink: same hue, lighter */
+  --color-ink-deep: #020309; /* background clouds only */
 
   --font-*: initial;
   --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
@@ -49,6 +47,9 @@
   --text-lead: clamp(1.5rem, 2.2vw, 2.125rem); /* 24 to 34px */
   --text-lead--line-height: 1.15;
   --text-lead--letter-spacing: -0.02em;
+  --text-panel: clamp(2rem, 3.4vw, 3rem); /* 32 to 48px */
+  --text-panel--line-height: 1.05;
+  --text-panel--letter-spacing: -0.02em;
   --text-body: 1.0625rem; /* 17px */
   --text-body--line-height: 1.65;
   --text-small: 0.9375rem; /* 15px */
@@ -93,21 +94,25 @@
   --breakpoint-desktop: 1120px; /* --bp-desktop */
 
   --shadow-*: initial;
-  --shadow-glow: 0 8px 22px -4px rgb(62 155 255 / 0.5);
-  --shadow-glow-special: 0 10px 32px -2px rgb(115 63 72 / 0.95);
+  --shadow-glow: 0 8px 22px -4px color-mix(in srgb, var(--color-pink) 45%, transparent);
+  --shadow-special: 0 4px 15px 0 color-mix(in srgb, var(--color-steel) 90%, transparent);
+  --shadow-special-hover: 0 4px 18px 0 rgb(201 127 134 / 0.55); /* deep rose, Resume only */
 }
 
 @layer base {
   html {
     color-scheme: dark;
     --nav-height: 88px;
+    /* Pointer glows (guide: Components → Pointer glow). */
+    --glow-hero: color-mix(in srgb, var(--color-pink) 22%, transparent);
+    --glow-light: color-mix(in srgb, var(--color-pink) 30%, transparent);
     /* In-page links land below the fixed navbar. */
     scroll-padding-top: calc(var(--nav-height) + var(--spacing-3));
   }
 
   body {
-    background-color: var(--color-maroon);
-    color: var(--color-offwhite);
+    background-color: var(--color-ink);
+    color: var(--color-cream);
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
@@ -117,8 +122,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-bright);
+    outline: 2px solid var(--color-pink);
     outline-offset: 3px;
+  }
+  /* Pink is only 1.9:1 on cream. */
+  .tone-light :focus-visible {
+    outline-color: var(--color-steel);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -145,20 +154,24 @@
 
 /* Navbar backgrounds. The blur itself is set in Navbar.tsx. */
 @utility nav-frosted {
-  background-color: rgb(24 15 15 / 0.1);
+  background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 
 @utility nav-frosted-strong {
-  background-color: rgb(24 15 15 / 0.8);
+  background-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
 }
 
 @utility nav-frosted-light {
-  background-color: rgb(244 239 239 / 0.7);
+  background-color: color-mix(in srgb, var(--color-cream) 70%, transparent);
 }
 
-/* No blur here: blurred dark text on off-white reads as a smudge. */
+/* No blur here: blurred dark text on cream reads as a smudge. */
 @utility nav-veil-light {
-  background-image: linear-gradient(to bottom, rgb(244 239 239 / 0.7), transparent);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-cream) 70%, transparent),
+    transparent
+  );
 }
 
 /* Hidden until focused (skip link). */
@@ -188,23 +201,26 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    /* Every button moves alike: 400ms ease-in-out. */
     transition:
-      transform 150ms ease,
-      box-shadow 150ms ease,
-      filter 150ms ease;
+      transform 400ms ease-in-out,
+      box-shadow 400ms ease-in-out,
+      filter 400ms ease-in-out,
+      background-position 400ms ease-in-out;
   }
   .btn svg {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
   }
+  /* Primary on ink, secondary on cream. */
   .btn-primary {
-    background-color: var(--color-deep);
-    color: var(--color-offwhite);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
   }
   .btn-secondary {
-    background-color: var(--color-offwhite);
-    color: var(--color-maroon);
+    background-color: var(--color-steel);
+    color: var(--color-cream);
   }
   .btn:not([aria-disabled="true"], :disabled):hover {
     filter: brightness(1.09);
@@ -216,28 +232,30 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  /* The gradient is twice the button's width; hover slides it to the
-     darker half. No brightness filter on hover: it would hurt contrast. */
+  /* Resume: a four-stop gradient three times the button's width; hover
+     slides it to the far end (pink -> periwinkle). Every stop is light, so
+     the ink label stays 8:1 or more. No brightness filter on hover. */
   .btn-special {
-    color: var(--color-offwhite);
-    background-color: var(--color-deep);
+    /* Resume only (guide: Colour → Fixed values). */
+    --lilac: #d0a0bf;
+    --periwinkle: #a3b2dc;
+    color: var(--color-ink);
+    background-color: var(--color-pink);
     background-image: linear-gradient(
-      110deg in oklab,
-      var(--color-bright),
-      var(--color-electric),
-      var(--color-deep)
+      to right in oklab,
+      var(--color-pink),
+      var(--lilac),
+      #b8a8d6,
+      var(--periwinkle)
     );
-    background-size: 200% 100%;
-    background-position: 0% 50%;
-    transition:
-      transform 150ms ease,
-      box-shadow 150ms ease,
-      background-position 900ms ease-in-out;
+    background-size: 300% 100%;
+    background-position: 0% 0;
+    box-shadow: var(--shadow-special);
   }
   .btn-special:not([aria-disabled="true"], :disabled):hover {
-    background-position: 100% 50%;
+    background-position: 100% 0;
     filter: none;
-    box-shadow: var(--shadow-glow-special);
+    box-shadow: var(--shadow-special-hover);
   }
 
   /* Text link styled like a button label, for use beside a button. */
@@ -245,7 +263,7 @@
     font: 500 var(--text-ui) / 1 var(--font-body);
     text-transform: uppercase;
     text-decoration: none;
-    color: var(--color-offwhite);
+    color: var(--color-cream);
     transition: color 150ms ease;
   }
   .text-link-ui:hover {
@@ -257,13 +275,13 @@
     font: 600 var(--text-label) / 1.5 var(--font-body);
     letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
-    color: var(--color-deep);
+    color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 4px;
     transition: color 150ms ease;
   }
   .label-link:hover {
-    color: var(--color-rose);
+    color: var(--color-steel);
   }
 
   /* Reduced motion: no lift on hover. */
@@ -272,4 +290,31 @@
       transform: none;
     }
   }
+}
+
+/*
+ * Custom cursor (CustomCursor.tsx). The native cursor is hidden only once
+ * the component has mounted (it adds .has-custom-cursor to <html>); text
+ * inputs keep the native text cursor.
+ */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor
+  :is(
+    input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="image"]),
+    textarea,
+    [contenteditable=""],
+    [contenteditable="true"]
+  ) {
+  cursor: auto !important;
+}
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  mix-blend-mode: difference;
 }
