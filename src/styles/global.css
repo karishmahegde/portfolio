@@ -106,10 +106,9 @@
     /* Pointer glows (guide: Components → Pointer glow). */
     --glow-hero: color-mix(in srgb, var(--color-pink) 22%, transparent);
     --glow-light: color-mix(in srgb, var(--color-pink) 30%, transparent);
-    /* In-page links land below the fixed navbar, and glide there (the
-       reduced-motion rule turns the glide off). */
+    /* In-page links land below the fixed navbar. The glide itself is in
+       src/scripts/smooth-anchors.ts. */
     scroll-padding-top: calc(var(--nav-height) + var(--spacing-3));
-    scroll-behavior: smooth;
   }
 
   body {
@@ -180,17 +179,9 @@
   background-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
 }
 
+/* Over cream: a light tint; the stronger blur (Navbar.tsx) does the work. */
 @utility nav-frosted-light {
-  background-color: color-mix(in srgb, var(--color-cream) 70%, transparent);
-}
-
-/* No blur here: blurred dark text on cream reads as a smudge. */
-@utility nav-veil-light {
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-cream) 70%, transparent),
-    transparent
-  );
+  background-color: color-mix(in srgb, var(--color-cream) 30%, transparent);
 }
 
 /* Hidden until focused (skip link). */
