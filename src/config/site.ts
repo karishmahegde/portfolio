@@ -6,17 +6,18 @@ export const SITE_NAME = 'Karishma Hegde';
 
 export interface NavLink {
   label: string;
-  href: string;
+  /** The id of the section on the (single) page. */
+  id: string;
 }
 
-/** Main pages, in navbar order (style guide: Components → Navbar). */
+/** Sections in navbar and page order (style guide: Components → Navbar). */
 export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Works', href: '/works' },
-  { label: 'Research & Open Source', href: '/research' },
-  { label: 'Skills', href: '/skills' },
-  { label: 'Recognition', href: '/recognition' },
+  { label: 'Home', id: 'home' },
+  { label: 'About', id: 'about' },
+  { label: 'Work', id: 'work' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Research & Open Source', id: 'research' },
+  { label: 'Recognition', id: 'recognition' },
 ];
 
 /**

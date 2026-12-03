@@ -6,10 +6,10 @@
  * mobile panel inside it would stop blurring the page.
  */
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { NavLink } from '../config/site';
 
 interface Props {
-  currentPath: string;
   links: NavLink[];
   resumeUrl: string;
   /** Optimised logo from astro:assets (48px, 1x to 3x). */
@@ -21,9 +21,13 @@ const SCROLL_THRESHOLD = 24;
 /** Safari < 18 needs the prefix; set inline because the CSS build strips it. */
 const SAFARI_BLUR = { WebkitBackdropFilter: 'blur(6px)' } as const;
 
-/** Dark bar only: the background runs 24px past the bar and fades out. */
+/** The bar's background runs 24px past the bar and fades out (soft edge). */
 const SOFT_EDGE_FADE = 'linear-gradient(to bottom, #000 calc(100% - 40px), transparent)';
 const SOFT_EDGE = { ...SAFARI_BLUR, maskImage: SOFT_EDGE_FADE, WebkitMaskImage: SOFT_EDGE_FADE } as const;
+/** Over cream: a light tint with a stronger blur, so it stays see-through
+ *  but text passing under the links is softened enough to keep them clear. */
+const SAFARI_BLUR_LIGHT = { WebkitBackdropFilter: 'blur(12px)' } as const;
+const SOFT_EDGE_LIGHT = { ...SAFARI_BLUR_LIGHT, maskImage: SOFT_EDGE_FADE, WebkitMaskImage: SOFT_EDGE_FADE } as const;
 
 const BAR =
   'absolute left-0 top-[calc(50%-0.875px)] h-[1.75px] w-full rounded-full bg-current transition-[translate,rotate,scale,opacity] duration-250 ease-in-out';
@@ -31,15 +35,16 @@ const BAR =
 /** Matches --breakpoint-nav in global.css. */
 const NAV_QUERY = '(min-width: 1024px)';
 
-function normalise(path: string) {
-  return path.length > 1 ? path.replace(/\/+$/, '') : path;
-}
-
-/** Home matches only "/". Other links also match their sub-pages (e.g. /works/petpals). */
-function isCurrent(href: string, currentPath: string) {
-  const path = normalise(currentPath);
-  if (href === '/') return path === '/';
-  return path === href || path.startsWith(`${href}/`);
+/** The section being read: the last linked section whose top has passed a
+ *  line a third of the way down the screen. */
+function sectionInView(links: NavLink[]) {
+  const line = window.innerHeight / 3;
+  let current = links[0]?.id ?? '';
+  for (const link of links) {
+    const el = document.getElementById(link.id);
+    if (el && el.getBoundingClientRect().top <= line) current = link.id;
+  }
+  return current;
 }
 
 function DownloadIcon() {
@@ -59,8 +64,9 @@ function DownloadIcon() {
   );
 }
 
-export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
+export default function Navbar({ links, resumeUrl, logo }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const [currentId, setCurrentId] = useState(links[0]?.id ?? '');
   const [overLight, setOverLight] = useState(false);
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -71,18 +77,34 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_THRESHOLD);
+      setCurrentId(sectionInView(links));
       const bar = headerRef.current?.getBoundingClientRect();
       if (!bar) return;
-      const under = document.elementsFromPoint(window.innerWidth / 2, bar.top + bar.height / 2);
       // The innermost marked area wins, so a dark area (.tone-dark) inside
       // a light area keeps the dark look.
-      const area = under.map((el) => el.closest('.tone-light, .tone-dark')).find(Boolean);
-      setOverLight(area?.classList.contains('tone-light') ?? false);
+      const isLightAt = (y: number) =>
+        document
+          .elementsFromPoint(window.innerWidth / 2, y)
+          .map((el) => el.closest('.tone-light, .tone-dark'))
+          .find(Boolean)
+          ?.classList.contains('tone-light') ?? false;
+      // Render the light/dark switch in the same frame as the scroll, so
+      // the bar and its links never disagree for a frame after a jump.
+      flushSync(() => setOverLight(isLightAt(bar.top + bar.height / 2)));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [links]);
+
+  // The address follows the section in view, so a copied link opens where
+  // the reader was. replaceState: no extra back-button entries. Home is the
+  // plain address.
+  useEffect(() => {
+    const hash = currentId && currentId !== links[0]?.id ? `#${currentId}` : '';
+    if (window.location.hash === hash) return;
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
+  }, [currentId, links]);
 
   // Open menu: lock scroll; close on Escape, outside click or widening.
   useEffect(() => {
@@ -120,15 +142,16 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
   const frosted = scrolled || open;
   const light = overLight && !open;
 
-  // Current page on the dark bar is 3.5:1, below AA on purpose (accepted
-  // in the guide); aria-current still marks it.
-  const linkClass = (href: string, size: 'bar' | 'menu') => {
-    const current = isCurrent(href, currentPath);
+  const linkClass = (id: string, size: 'bar' | 'menu') => {
+    const current = id === currentId;
     const onLight = size === 'bar' && light;
     return [
-      'whitespace-nowrap font-body uppercase transition-colors duration-250',
+      // Colour eases on hover only: when the bar switches between light and
+      // dark, the links switch with it instantly instead of fading through
+      // dark-on-dark.
+      'whitespace-nowrap font-body uppercase hover:transition-colors hover:duration-250',
       size === 'bar' ? 'text-ui font-medium' : 'block py-2 text-menu font-normal tracking-ui',
-      // Current page on the light bar: ink with a pink underline, since
+      // Current section on the light bar: ink with a pink underline, since
       // pink text on cream is only 1.9:1.
       current
         ? onLight
@@ -144,20 +167,15 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
     <header ref={headerRef} className="fixed inset-x-0 top-0 z-40 isolate">
       <div
         aria-hidden="true"
-        style={open || light ? SAFARI_BLUR : SOFT_EDGE}
+        style={open ? SAFARI_BLUR : light ? SOFT_EDGE_LIGHT : SOFT_EDGE}
         className={[
-          'nav-frosted backdrop-blur-[6px] absolute inset-x-0 top-0 -z-10 transition-[opacity,background-color] duration-250 ease-in-out',
-          open || light ? 'bottom-0' : '-bottom-[24px]',
+          // Only the scroll fade-in animates; the light/dark switch is
+          // instant.
+          'nav-frosted absolute inset-x-0 top-0 -z-10 transition-opacity duration-250 ease-in-out',
+          light ? 'backdrop-blur-[12px]' : 'backdrop-blur-[6px]',
+          open ? 'bottom-0' : '-bottom-[24px]',
           frosted ? 'opacity-100' : 'opacity-0',
           open ? 'nav-frosted-strong' : light ? 'nav-frosted-light' : '',
-        ].join(' ')}
-      />
-
-      <div
-        aria-hidden="true"
-        className={[
-          'nav-veil-light pointer-events-none absolute inset-x-0 top-full -z-10 h-[24px] transition-opacity duration-250 ease-in-out',
-          light && frosted ? 'opacity-100' : 'opacity-0',
         ].join(' ')}
       />
 
@@ -168,11 +186,11 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
 
         <ul className="hidden items-center gap-[40px] nav:flex">
           {links.map((link) => (
-            <li key={link.href}>
+            <li key={link.id}>
               <a
-                href={link.href}
-                className={linkClass(link.href, 'bar')}
-                aria-current={isCurrent(link.href, currentPath) ? 'page' : undefined}
+                href={`#${link.id}`}
+                className={linkClass(link.id, 'bar')}
+                aria-current={link.id === currentId ? 'location' : undefined}
               >
                 {link.label}
               </a>
@@ -189,7 +207,7 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
           ref={toggleRef}
           type="button"
           className={[
-            'inline-flex size-[44px] items-center justify-center rounded-full transition-colors duration-250 nav:hidden',
+            'inline-flex size-[44px] items-center justify-center rounded-full nav:hidden',
             light ? 'text-ink' : 'text-cream',
           ].join(' ')}
           aria-expanded={open}
@@ -232,11 +250,11 @@ export default function Navbar({ currentPath, links, resumeUrl, logo }: Props) {
         <div className="wrap py-5">
           <ul className="flex flex-col gap-1">
             {links.map((link) => (
-              <li key={link.href}>
+              <li key={link.id}>
                 <a
-                  href={link.href}
-                  className={linkClass(link.href, 'menu')}
-                  aria-current={isCurrent(link.href, currentPath) ? 'page' : undefined}
+                  href={`#${link.id}`}
+                  className={linkClass(link.id, 'menu')}
+                  aria-current={link.id === currentId ? 'location' : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

@@ -1,0 +1,31 @@
+---
+/**
+ * An empty section that holds a place on the single page so the navbar can
+ * link to it. Each one is replaced by the real section in its own stage.
+ * Shells are 70% of the screen tall, so even the last ones can scroll to
+ * the top and the navbar highlights the right link.
+ */
+import Section from '../Section.astro';
+
+interface Props {
+  id: string;
+  /** Section label, e.g. "03 — About". */
+  label: string;
+  tone?: 'dark' | 'light';
+}
+
+const { id, label, tone = 'dark' } = Astro.props;
+const headingId = `${id}-label`;
+---
+
+<Section id={id} tone={tone} aria-labelledby={headingId} class="min-h-[70svh]">
+  <h2
+    id={headingId}
+    class:list={[
+      'text-label text-section-label uppercase',
+      tone === 'light' ? 'text-ink/40' : 'text-cream/40',
+    ]}
+  >
+    {label}
+  </h2>
+</Section>

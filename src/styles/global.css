@@ -106,7 +106,8 @@
     /* Pointer glows (guide: Components → Pointer glow). */
     --glow-hero: color-mix(in srgb, var(--color-pink) 22%, transparent);
     --glow-light: color-mix(in srgb, var(--color-pink) 30%, transparent);
-    /* In-page links land below the fixed navbar. */
+    /* In-page links land below the fixed navbar. The glide itself is in
+       src/scripts/smooth-anchors.ts. */
     scroll-padding-top: calc(var(--nav-height) + var(--spacing-3));
   }
 
@@ -152,6 +153,23 @@
   }
 }
 
+/* Navbar targets land on the section's content, not its top edge: the
+   negative margin cancels the section's top padding (80px, 112px from
+   720px) and leaves 16px on top of the 16px scroll padding. */
+@utility land-on-content {
+  scroll-margin-top: calc(var(--spacing-3) - var(--spacing-7));
+  @variant tablet {
+    scroll-margin-top: calc(var(--spacing-3) - var(--spacing-8));
+  }
+}
+/* The same for spacious sections (112px, 160px from 720px). */
+@utility land-on-content-spacious {
+  scroll-margin-top: calc(var(--spacing-3) - var(--spacing-8));
+  @variant tablet {
+    scroll-margin-top: calc(var(--spacing-3) - 160px);
+  }
+}
+
 /* Navbar backgrounds. The blur itself is set in Navbar.tsx. */
 @utility nav-frosted {
   background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
@@ -161,17 +179,9 @@
   background-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
 }
 
+/* Over cream: a light tint; the stronger blur (Navbar.tsx) does the work. */
 @utility nav-frosted-light {
-  background-color: color-mix(in srgb, var(--color-cream) 70%, transparent);
-}
-
-/* No blur here: blurred dark text on cream reads as a smudge. */
-@utility nav-veil-light {
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-cream) 70%, transparent),
-    transparent
-  );
+  background-color: color-mix(in srgb, var(--color-cream) 30%, transparent);
 }
 
 /* Hidden until focused (skip link). */
