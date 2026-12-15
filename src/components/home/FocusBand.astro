@@ -130,6 +130,29 @@ const total = pad(areas.length);
   }
 </script>
 
+<script>
+  // Phones: each panel fades and rises in as it scrolls into view, like
+  // Profile's supporting text. The hidden state only applies once this has
+  // run (.rise-ready) and only below 720px, where the band is a list.
+  const band = document.querySelector<HTMLElement>('[data-focus]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (band && !reduced && 'IntersectionObserver' in window) {
+    band.classList.add('rise-ready');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.3 },
+    );
+    band.querySelectorAll('.focus-panel').forEach((panel) => observer.observe(panel));
+  }
+</script>
+
 <style>
   /* Pointer glows (see the script). Each element is isolated, so z-index
      -1 puts the glow above its own background but behind its content. */
@@ -153,6 +176,17 @@ const total = pad(areas.length);
   }
   .focus {
     --glow: var(--glow-light);
+  }
+  @media (max-width: 719px) {
+    .rise-ready .focus-panel:not(.is-in) {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .rise-ready .focus-panel {
+      transition:
+        transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1),
+        opacity 0.8s cubic-bezier(0.2, 0.7, 0.1, 1);
+    }
   }
   .focus-pin {
     --glow: var(--glow-hero);
