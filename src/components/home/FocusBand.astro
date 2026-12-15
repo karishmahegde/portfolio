@@ -97,24 +97,26 @@ const total = pad(areas.length);
     // Pointer glows, as on the rest of the page: one on the cream around
     // the strip, one on the ink strip. Window listeners, so they follow
     // over the navbar and stay under a still mouse while scrolling. Off-
-    // screen (-999px) whenever the mouse is outside their area.
+    // screen (-999px) whenever the mouse is outside their area; the cream
+    // one reaches 200px (its radius) past the band, so it meets the glow
+    // of the cream sections above and below instead of cutting off.
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (finePointer && !reducedMotion) {
       let pointer: { x: number; y: number } | null = null;
-      const place = (el: HTMLElement) => {
+      const place = (el: HTMLElement, reach = 0) => {
         const box = el.getBoundingClientRect();
         const inside =
           pointer &&
           pointer.x >= box.left &&
           pointer.x <= box.right &&
-          pointer.y >= box.top &&
-          pointer.y <= box.bottom;
+          pointer.y >= box.top - reach &&
+          pointer.y <= box.bottom + reach;
         el.style.setProperty('--glow-x', inside ? `${pointer!.x - box.left}px` : '-999px');
         el.style.setProperty('--glow-y', inside ? `${pointer!.y - box.top}px` : '-999px');
       };
       const glow = () => {
-        place(section);
+        place(section, 200);
         place(pin);
       };
       window.addEventListener(
