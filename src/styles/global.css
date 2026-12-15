@@ -6,6 +6,7 @@
 /* opsz builds: the default Newsreader file has no optical-size axis. */
 @import "@fontsource-variable/newsreader/opsz.css";
 @import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource/montserrat/300.css"; /* About me paragraphs */
 @import "@fontsource/montserrat/400.css";
 @import "@fontsource/montserrat/500.css";
 @import "@fontsource/montserrat/600.css";
@@ -327,4 +328,14 @@ html.has-custom-cursor
   z-index: 100;
   pointer-events: none;
   mix-blend-mode: difference;
+}
+/* Over data-cursor="ink" areas (see CustomCursor.tsx): plain ink. */
+html.cursor-ink .custom-cursor {
+  mix-blend-mode: normal;
+}
+html.cursor-ink .cursor-ring {
+  border-color: color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+html.cursor-ink .cursor-dot {
+  background-color: var(--color-ink);
 }

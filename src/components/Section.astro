@@ -37,17 +37,20 @@ const light = tone === 'light';
   // The glow rests off-screen (-999px), so without a mouse it never shows.
   // It listens on the window, not the section, so it keeps following over
   // the fixed navbar, and it is updated on scroll so it stays under a
-  // still mouse. Outside the section it goes back off-screen.
+  // still mouse. It keeps following for REACH px past the section's edges,
+  // so next to another cream area the two halves of the glow meet instead
+  // of cutting off at the seam.
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sections = [...document.querySelectorAll<HTMLElement>('[data-light-glow]')];
+  const REACH = 200; // the glow's radius
   if (sections.length && finePointer && !reducedMotion) {
     let pointer: { x: number; y: number } | null = null;
     const update = () => {
       if (!pointer) return;
       for (const section of sections) {
         const box = section.getBoundingClientRect();
-        if (pointer.y >= box.top && pointer.y <= box.bottom) {
+        if (pointer.y >= box.top - REACH && pointer.y <= box.bottom + REACH) {
           section.style.setProperty('--glow-x', `${pointer.x - box.left}px`);
           section.style.setProperty('--glow-y', `${pointer.y - box.top}px`);
         } else {

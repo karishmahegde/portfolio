@@ -12,7 +12,10 @@
  * - The ring grows over links and buttons. Over text inputs both fade out
  *   and the native text cursor comes back (CSS in global.css).
  * - Off-white with mix-blend-mode: difference, so it shows on dark and
- *   light sections alike (light on charcoal, dark on cream).
+ *   light sections alike (light on charcoal, dark on cream). Over an area
+ *   marked data-cursor="ink" it is plain ink instead (a class on <html>):
+ *   on mid-tone colours such as the About me blue, difference gives a
+ *   muddy ochre.
  * - The ring's stroke is cream at 50% (owner's choice, 2026-11-24) so it
  *   reads as a quieter mid-grey on both tones. It stays 1px: thinner lines
  *   blur or vanish on 1x screens and change weight when the ring scales.
@@ -28,6 +31,7 @@ import { LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useSprin
 const INTERACTIVE = 'a, button, [role="button"], summary, label, select';
 const TEXT_INPUT =
   'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="image"]), textarea, [contenteditable=""], [contenteditable="true"]';
+const INK_AREA = '[data-cursor="ink"]';
 const RING_HOVER_SCALE = 1.6;
 
 export default function CustomCursor() {
@@ -58,6 +62,7 @@ export default function CustomCursor() {
         placed = true;
       }
       const target = event.target instanceof Element ? event.target : null;
+      root.classList.toggle('cursor-ink', Boolean(target?.closest(INK_AREA)));
       if (target?.closest(TEXT_INPUT)) {
         opacity.set(0);
         scale.set(1);
@@ -71,7 +76,7 @@ export default function CustomCursor() {
     window.addEventListener('pointermove', onMove, { passive: true });
     root.addEventListener('mouseleave', onLeave);
     return () => {
-      root.classList.remove('has-custom-cursor');
+      root.classList.remove('has-custom-cursor', 'cursor-ink');
       window.removeEventListener('pointermove', onMove);
       root.removeEventListener('mouseleave', onLeave);
     };
@@ -83,7 +88,7 @@ export default function CustomCursor() {
     <LazyMotion features={domAnimation} strict>
       <m.div
         aria-hidden="true"
-        className="custom-cursor size-[32px] rounded-full border border-cream/50"
+        className="custom-cursor cursor-ring size-[32px] rounded-full border border-cream/50"
         style={{
           x: reduce ? x : ringX,
           y: reduce ? y : ringY,
@@ -94,7 +99,7 @@ export default function CustomCursor() {
       />
       <m.div
         aria-hidden="true"
-        className="custom-cursor size-[6px] rounded-full bg-cream"
+        className="custom-cursor cursor-dot size-[6px] rounded-full bg-cream"
         style={{ x, y, opacity, ...centre }}
       />
     </LazyMotion>
