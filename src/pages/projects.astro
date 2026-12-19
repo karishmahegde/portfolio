@@ -1,0 +1,21 @@
+---
+/**
+ * Every shown project, in the home page's layout. The home page links here
+ * once there are more projects than it shows.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import ProjectList from '../components/projects/ProjectList.astro';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Projects" navActiveId="work">
+  <!-- The extra top padding clears the fixed navbar. -->
+  <Section tone="light" aria-labelledby="projects-title" class="pt-[calc(var(--nav-height)+var(--spacing-7))]">
+    <a href="/#work" class="label-link">← Back to Work</a>
+    <h1 id="projects-title" class="mt-4 font-display text-section text-ink">Projects</h1>
+    <ProjectList projects={projects} level={2} />
+  </Section>
+</BaseLayout>

@@ -1,0 +1,155 @@
+---
+/**
+ * Roles as a timeline, newest first: dates, a ✦ on a pink rail, then the
+ * role. Used by Experience and Volunteering. Spec: style guide → Components
+ * → Work → Experience.
+ */
+import Marked from '../Marked.astro';
+
+export interface TimelineRole {
+  organisation: string;
+  role: string;
+  /** YYYY-MM */
+  start: string;
+  /** Left out for a current role. */
+  end?: string;
+  /** **word** marks a key term. */
+  points: string[];
+  tools?: string[];
+}
+
+interface Props {
+  roles: TimelineRole[];
+  /** false: no line between the ✦s (for a single role). */
+  rail?: boolean;
+}
+
+const { roles, rail = true } = Astro.props;
+
+const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// "2026-09" → "Sep 2026"
+const formatMonth = (value: string) => {
+  const [year, month] = value.split('-');
+  return `${MONTHS[Number(month) - 1]} ${year}`;
+};
+
+// YYYY-MM strings sort correctly as text.
+const sorted = [...roles].sort((a, b) => b.start.localeCompare(a.start));
+---
+<ol class:list={['mt-6', { 'no-rail': !rail }]} data-timeline>
+  {
+    sorted.map((data, i) => (
+      <li class="role grid grid-cols-[16px_1fr] gap-x-3 pb-6 last:pb-0 tablet:grid-cols-[180px_32px_1fr] tablet:gap-x-4">
+        <p class="role-text col-start-2 mb-2 text-label text-cream/68 uppercase tablet:col-start-1 tablet:row-start-1 tablet:mb-0 tablet:pt-2 tablet:text-right">
+          {formatMonth(data.start)} –
+          {data.end ? ` ${formatMonth(data.end)}` : <span class="text-pink tablet:mt-1 tablet:block">Present</span>}
+        </p>
+        <span aria-hidden="true" class="rail relative col-start-1 row-span-2 row-start-1 flex justify-center tablet:col-start-2 tablet:row-span-1">
+          <svg
+            viewBox="0 0 16 16"
+            class:list={[
+              'role-star relative shrink-0 bg-ink',
+              // The current role gets the full ✦; the smaller ones sit a little lower to line up with the name.
+              i === 0 ? 'size-[16px] fill-pink tablet:mt-2' : 'mt-1 size-[10px] fill-pink/70 tablet:mt-3',
+            ]}
+          >
+            <path d={STAR_PATH} />
+          </svg>
+        </span>
+        <div class="role-text role-body col-start-2 tablet:col-start-3 tablet:row-start-1">
+          <h4 class="font-display text-lead">{data.organisation}</h4>
+          <p class="mt-2 text-small font-medium text-steel-light">{data.role}</p>
+          <ul class="mt-3 max-w-[62ch]">
+            {data.points.map((point) => (
+              <li class="relative mt-2 pl-4 text-small text-cream/68 before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-2 before:bg-pink">
+                <Marked text={point} />
+              </li>
+            ))}
+          </ul>
+          {data.tools && data.tools.length > 0 && (
+            <ul class="mt-3 flex flex-wrap gap-2" aria-label="Tools">
+              {data.tools.map((tool) => (
+                <li class="tag">{tool}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<script>
+  // Each role plays in once, when its top edge is a quarter of the way up
+  // the screen, so the reader sees it happen. The hidden state
+  // only applies once this has run (.rise-ready), so without JavaScript or
+  // with reduced motion everything is simply there.
+  const lists = document.querySelectorAll<HTMLElement>('[data-timeline]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (lists.length && !reduced && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    for (const list of lists) {
+      list.classList.add('rise-ready');
+      list.querySelectorAll('.role').forEach((role) => observer.observe(role));
+    }
+  }
+</script>
+
+<style>
+  /* The line runs from each ✦ down through the role's bottom padding to the
+     next ✦; the last role's line stops at its own bottom edge. */
+  .rail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -48px; /* the role's pb-6 */
+    width: 1px;
+    background: color-mix(in srgb, var(--color-pink) 50%, transparent);
+  }
+  .role:last-child .rail::before {
+    bottom: 0;
+  }
+  .no-rail .rail::before {
+    display: none;
+  }
+
+  /* The ✦ grows in, the line draws down from it, and the dates and role
+     fade up 24px, the role a moment after the dates. */
+  .rise-ready .role-star {
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .rise-ready .rail::before {
+    transform-origin: top;
+    transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s;
+  }
+  .rise-ready .role-text {
+    transition:
+      transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1),
+      opacity 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .rise-ready .role-body {
+    transition-delay: 0.25s;
+  }
+  .rise-ready .role:not(.is-in) .role-star {
+    transform: scale(0);
+  }
+  .rise-ready .role:not(.is-in) .rail::before {
+    transform: scaleY(0);
+  }
+  .rise-ready .role:not(.is-in) .role-text {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+</style>

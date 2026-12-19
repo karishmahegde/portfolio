@@ -15,9 +15,11 @@ interface Props {
   /** Page name, e.g. "About me". Omit on the homepage. */
   title?: string;
   description?: string;
+  /** Off the home page: the navbar link that stays marked as current. */
+  navActiveId?: string;
 }
 
-const { title, description = '[PLACEHOLDER: meta description]' } = Astro.props;
+const { title, description = '[PLACEHOLDER: meta description]', navActiveId } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 
@@ -50,6 +52,7 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
       client:load
       links={NAV_LINKS}
       resumeUrl={RESUME_URL}
+      activeId={navActiveId}
       logo={{ src: logo.src, srcSet: logo.srcSet.attribute }}
     />
 

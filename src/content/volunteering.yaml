@@ -1,0 +1,9 @@
+# Work → Volunteering. One entry per role, in any order: the site sorts
+# them newest first by `start`. Leave `end` out while a role is ongoing.
+rewriting-the-code:
+  organisation: "Rewriting the Code"
+  role: "Early Career Mentor"
+  start: "2026-08"
+  points:
+    - "Mentor students and early-career members of **Rewriting the Code**, a nonprofit of **50,000+ women and non-binary people in tech**, through its Mentorverse platform, advising on technical interview preparation and job search strategy."
+    - "Gave **1:1 resume reviews** on formatting, content and career positioning at RTC's Resume Review event, which served **150+ members** preparing for internship and job season."

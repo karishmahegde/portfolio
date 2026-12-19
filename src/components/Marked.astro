@@ -1,0 +1,15 @@
+---
+/**
+ * Text where **word** marks a key term, shown in semibold.
+ */
+interface Props {
+  text: string;
+  /** Key terms in full cream (on ink) or full ink (on cream). */
+  tone?: 'dark' | 'light';
+}
+
+const { text, tone = 'dark' } = Astro.props;
+const strongClass = tone === 'light' ? 'font-semibold text-ink' : 'font-semibold text-cream';
+---
+
+{text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong class={strongClass}>{part}</strong> : part))}
