@@ -1,0 +1,24 @@
+---
+/**
+ * Work, in three sections that alternate dark, cream, dark so each part
+ * reads on its own: Experience (the #work link target), Projects and
+ * Volunteering.
+ */
+import Section from '../Section.astro';
+import Experience from './Experience.astro';
+import Projects from './Projects.astro';
+import Volunteering from './Volunteering.astro';
+---
+
+<Section id="work" aria-labelledby="work-label">
+  <h2 id="work-label" class="text-label text-section-label text-cream/68 uppercase">04 — Work</h2>
+  <Experience />
+</Section>
+
+<Section tone="light" aria-labelledby="projects-title">
+  <Projects />
+</Section>
+
+<Section aria-labelledby="volunteering-title">
+  <Volunteering />
+</Section>

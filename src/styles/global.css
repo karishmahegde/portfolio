@@ -8,6 +8,7 @@
 @import "@fontsource-variable/newsreader/opsz-italic.css";
 @import "@fontsource/montserrat/300.css"; /* About me paragraphs */
 @import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/400-italic.css"; /* tags */
 @import "@fontsource/montserrat/500.css";
 @import "@fontsource/montserrat/600.css";
 
@@ -45,6 +46,9 @@
   --text-section: clamp(2.4rem, 6vw, 4.4rem);
   --text-section--line-height: 1.04;
   --text-section--letter-spacing: -0.025em;
+  --text-subsection: clamp(2.2rem, 4.6vw, 3.6rem); /* 35 to 58px: titles inside a section, e.g. Work's Experience */
+  --text-subsection--line-height: 1.04;
+  --text-subsection--letter-spacing: -0.025em;
   --text-lead: clamp(1.5rem, 2.2vw, 2.125rem); /* 24 to 34px */
   --text-lead--line-height: 1.15;
   --text-lead--letter-spacing: -0.02em;
@@ -198,6 +202,21 @@
 }
 
 @layer components {
+  /* Tags (tools, stacks): one style everywhere (guide: Work → Experience). */
+  .tag {
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-ui);
+    font-weight: 400;
+    font-style: italic;
+    color: color-mix(in srgb, var(--color-cream) 80%, transparent);
+  }
+  .tone-light .tag {
+    border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  }
+
   /* Shared by Astro and React so buttons render identically. */
   .btn {
     display: inline-flex;
@@ -223,6 +242,21 @@
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+  }
+  /* Smaller, with a 16px line icon before the label (project links). */
+  .btn-small {
+    height: 36px;
+    padding: 0 var(--spacing-4) 0 var(--spacing-3);
+    font-weight: 400;
+  }
+  .btn-small svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   /* Primary on ink, secondary on cream. */
   .btn-primary {

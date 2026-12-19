@@ -1,0 +1,13 @@
+---
+/**
+ * Work → Experience. Spec: style guide → Components → Work → Experience.
+ */
+import { getCollection } from 'astro:content';
+import Timeline from './Timeline.astro';
+
+const roles = (await getCollection('experience')).map(({ data }) => data);
+---
+
+<h3 class="mt-3 font-display text-subsection text-pink">Experience</h3>
+
+<Timeline roles={roles} />

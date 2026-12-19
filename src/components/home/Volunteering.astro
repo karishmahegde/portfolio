@@ -1,0 +1,62 @@
+---
+/**
+ * Work → Volunteering: the Experience row without the rail, with the
+ * owner's illustration beside it (280px column from 1120px; below that,
+ * under the role, lined up with its text).
+ * Spec: style guide → Components → Work → Volunteering.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Timeline from './Timeline.astro';
+import illustration from '../../assets/volunteer-illustration.png';
+
+const roles = (await getCollection('volunteering')).map(({ data }) => data);
+---
+
+<h3 id="volunteering-title" class="font-display text-subsection text-pink">Volunteering</h3>
+
+<div class="desktop:grid desktop:grid-cols-[minmax(0,1fr)_280px] desktop:items-start desktop:gap-6">
+  <Timeline roles={roles} rail={false} />
+  <!-- Transparent PNG with its own arch and circles: shown whole, no frame. -->
+  <Image
+    src={illustration}
+    alt="Illustration: an open laptop showing a résumé with pink circled notes, beneath two speech bubbles, on a steel arch with pink circles."
+    widths={[240, 280, 480, 560]}
+    sizes="(min-width: 1120px) 280px, 240px"
+    format="webp"
+    class="volunteer-illustration mt-6 ml-[32px] h-auto w-full max-w-[240px] tablet:ml-[260px] desktop:mt-6 desktop:ml-0 desktop:max-w-none"
+    data-illustration
+  />
+</div>
+
+<script>
+  // Fades up once, like the role beside it; without JavaScript or with
+  // reduced motion it is simply there.
+  const art = document.querySelector<HTMLElement>('[data-illustration]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (art && !reducedMotion && 'IntersectionObserver' in window) {
+    art.classList.add('rise-ready');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          art.classList.add('is-in');
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    observer.observe(art);
+  }
+</script>
+
+<style>
+  .volunteer-illustration.rise-ready {
+    transition:
+      opacity 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.4s,
+      transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.4s;
+  }
+  .volunteer-illustration.rise-ready:not(.is-in) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+</style>

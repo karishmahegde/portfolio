@@ -1,0 +1,476 @@
+---
+/**
+ * One project: a light-steel card with the image overlapping it, then the
+ * four parts and the tools, on a cream section. Spec: style guide →
+ * Components → Work → Projects.
+ *
+ * From 1120px the card and image sit side by side on About me's grid (the
+ * image's first 104px column is the overlap); `flip` mirrors it. Below that
+ * the image sits above the card, overlapping its top edge.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Marked from '../Marked.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** Image on the left, card on the right. */
+  flip?: boolean;
+  /** Heading level of the project's name; the parts' labels sit one below. */
+  level: 2 | 4;
+}
+
+const { project, flip = false, level } = Astro.props;
+const { data } = project;
+const Name = `h${level}` as 'h2' | 'h4';
+const PartLabel = `h${level + 1}` as 'h3' | 'h5';
+
+const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
+
+// Lucide icons (globe, github, file-text), drawn as 1.5px lines.
+const LINKS = [
+  {
+    key: 'live',
+    label: 'Live site',
+    icon: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  },
+  {
+    key: 'github',
+    label: 'GitHub',
+    icon: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+  },
+  {
+    key: 'report',
+    label: 'Report',
+    icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+  },
+] as const;
+const links = LINKS.flatMap((link) => {
+  const href = data.links[link.key];
+  return href ? [{ ...link, href }] : [];
+});
+
+const parts = [
+  ['Problem', data.problem],
+  ['Approach', data.approach],
+  ['Key decisions', data.key_decisions],
+  ['Outcome', data.outcome],
+];
+
+// A live site's image sits in a browser window showing its address.
+const host = data.links.live ? new URL(data.links.live).host : undefined;
+const nameId = `project-${project.id}`;
+---
+
+<article class:list={['project', { flip }]} aria-labelledby={nameId} data-project>
+  <div class="project-intro" data-rise>
+    <div data-cursor="ink" class="project-card">
+      <div aria-hidden="true" class="project-top">
+        <span class="project-line"></span>
+        <svg viewBox="0 0 16 16" class="project-star"><path d={STAR_PATH} /></svg>
+      </div>
+      <p class="text-label text-cream/80 uppercase">{data.categories.join(' · ')}</p>
+      <Name id={nameId} class="mt-2 font-display text-lead text-ink">{data.title}</Name>
+      <p class="mt-3 max-w-[60ch] text-[0.875rem] leading-[1.65] font-light text-pretty text-cream tablet:text-small">
+        <Marked text={data.summary} />
+      </p>
+      {
+        links.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {links.map((link) => (
+              <a href={link.href} class="btn btn-primary btn-small" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={link.icon} />
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class:list={['project-visual', { framed: !host }]}>
+      <div aria-hidden="true" class="project-side">
+        <span class="project-line"></span>
+        <svg viewBox="0 0 16 16" class="project-star"><path d={STAR_PATH} /></svg>
+      </div>
+      {
+        host && (
+          <div aria-hidden="true" class="project-bar">
+            <i />
+            <i />
+            <i />
+            <span>{host}</span>
+          </div>
+        )
+      }
+      <Image
+        src={data.image}
+        alt={data.image_alt}
+        widths={[480, 720, 960, 1440]}
+        sizes="(min-width: 720px) 480px, 100vw"
+        format="webp"
+        class="project-image"
+      />
+    </div>
+  </div>
+
+  <!-- Open by default, so without JavaScript every part shows; the script
+       closes them on phones, where each opens from its label. -->
+  <div class="mt-7 grid tablet:grid-cols-2 tablet:gap-5 desktop:grid-cols-4">
+    {
+      parts.map(([label, text], i) => (
+        <details class="project-part border-t border-pink" open data-rise data-part>
+          <summary class="flex cursor-pointer items-center justify-between gap-3 py-3 tablet:cursor-auto tablet:pb-0">
+            <PartLabel class="text-label text-ink/72 uppercase">
+              <span class="mr-2 text-ink">0{i + 1}</span>
+              {label}
+            </PartLabel>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="part-chevron size-[16px] shrink-0 text-steel tablet:hidden"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <p class="pb-3 text-[0.875rem] leading-[1.65] text-ink/72 tablet:mt-3 tablet:pb-0">
+            <Marked text={text} tone="light" />
+          </p>
+        </details>
+      ))
+    }
+  </div>
+
+  <ul class="project-tools mt-5 flex flex-wrap gap-2" aria-label="Tools" data-rise>
+    {data.stack.map((tool) => <li class="tag">{tool}</li>)}
+  </ul>
+</article>
+
+<script>
+  // The four parts fold on phones only: from 720px they stay open and their
+  // labels are plain labels (no toggling, not in the tab order).
+  const wide = window.matchMedia('(min-width: 720px)');
+  const partList = document.querySelectorAll<HTMLDetailsElement>('[data-part]');
+  const syncParts = () => {
+    for (const part of partList) {
+      part.open = wide.matches;
+      part.querySelector('summary')!.tabIndex = wide.matches ? -1 : 0;
+    }
+  };
+  syncParts();
+  wide.addEventListener('change', syncParts);
+  for (const part of partList) {
+    part.querySelector('summary')!.addEventListener('click', (event) => {
+      if (wide.matches) event.preventDefault();
+    });
+  }
+</script>
+
+<script>
+  // Each piece plays once, when its top reaches a quarter of the way up the
+  // screen (as in Experience). The hidden starting state only applies once
+  // this script has run (.rise-ready), so without JS everything is there.
+  const pieces = document.querySelectorAll<HTMLElement>('[data-project] [data-rise]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (pieces.length && !reducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    for (const piece of pieces) {
+      piece.classList.add('rise-ready');
+      observer.observe(piece);
+    }
+  }
+</script>
+
+<style>
+  /* Below 1120px: the image (at most 480px, to the right; left when flipped)
+     sits above the card and overlaps its top edge by 64px. */
+  .project-intro {
+    display: flex;
+    flex-direction: column;
+  }
+  .project-visual {
+    position: relative;
+    z-index: 1;
+    order: -1;
+    width: 100%;
+    margin-left: auto;
+  }
+  .flip .project-visual {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  .project-card {
+    position: relative;
+    margin-top: -64px;
+    padding: 96px var(--spacing-4) var(--spacing-5);
+    border-radius: var(--radius-lg);
+    background: var(--color-steel-light);
+  }
+  @media (min-width: 720px) {
+    .project-visual {
+      max-width: 480px;
+    }
+    .project-card {
+      padding: var(--spacing-8) var(--spacing-6) var(--spacing-6);
+    }
+  }
+  @media (min-width: 1120px) {
+    .project-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 104px 480px;
+      align-items: center;
+    }
+    .project-card {
+      grid-column: 1 / 3;
+      grid-row: 1;
+      margin-top: 0;
+      /* The right padding keeps the text clear of the image. */
+      padding: var(--spacing-7) 152px var(--spacing-7) var(--spacing-6);
+    }
+    .project-visual {
+      grid-column: 2 / 4;
+      grid-row: 1;
+      max-width: none;
+    }
+    .flip .project-intro {
+      grid-template-columns: 480px 104px minmax(0, 1fr);
+    }
+    .flip .project-card {
+      grid-column: 2 / 4;
+      padding: var(--spacing-7) var(--spacing-6) var(--spacing-7) 152px;
+    }
+    .flip .project-visual {
+      grid-column: 1 / 3;
+    }
+  }
+
+  /* The image: in a browser window (a steel bar with the site's address, so
+     it stands out on cream) for a live site, or on its own in a rounded
+     frame. */
+  .project-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 var(--spacing-3);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-steel);
+    color: color-mix(in srgb, var(--color-cream) 80%, transparent);
+    font-size: 0.6875rem;
+  }
+  .project-bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-cream) 40%, transparent);
+  }
+  .project-bar span {
+    margin-left: var(--spacing-2);
+  }
+  .project-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-ink-deep) 40%, transparent);
+  }
+  .framed .project-image {
+    border-radius: var(--radius-lg);
+  }
+
+  /* Pink line along the card's top edge, ending in a ✦ (at its left end
+     when flipped), as on About me's rectangle. */
+  .project-top {
+    position: absolute;
+    top: 0;
+    left: 112px;
+    right: 200px;
+    display: flex;
+    align-items: center;
+    transform: translateY(-50%);
+  }
+  .flip .project-top {
+    left: 200px;
+    right: 112px;
+    flex-direction: row-reverse;
+  }
+  .project-top .project-line {
+    flex: 1;
+    height: 2px;
+    margin-right: -14px;
+    background: var(--color-pink);
+    transform-origin: left;
+  }
+  .flip .project-top .project-line {
+    margin-right: 0;
+    margin-left: -14px;
+    transform-origin: right;
+  }
+  .project-top .project-star {
+    fill: var(--color-pink);
+  }
+  .project-star {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+
+  /* Pink line down the image's outer edge, from its middle to a ✦ near the
+     bottom. Hidden on phones, where the image takes the full width. */
+  .project-side {
+    position: absolute;
+    top: 50%;
+    bottom: 12%;
+    left: calc(100% - 14px);
+    z-index: 2;
+    display: none;
+    width: 28px;
+    flex-direction: column;
+    align-items: center;
+  }
+  .flip .project-side {
+    left: -14px;
+  }
+  @media (min-width: 720px) {
+    .project-side {
+      display: flex;
+    }
+  }
+  .project-side .project-line {
+    flex: 1;
+    width: 2px;
+    margin-bottom: -14px;
+    background: var(--color-pink);
+    transform-origin: top;
+  }
+  .project-side .project-star {
+    fill: var(--color-pink);
+  }
+
+  /* Arrival. The card slides in from the side (from 1120px; below that it
+     rises after the image); the image fades up; each line draws to its ✦,
+     which grows in. Each part and the tools fade up softly. */
+  .project-intro.rise-ready .project-card {
+    transition:
+      opacity 1s cubic-bezier(0.25, 1, 0.5, 1) 0.35s,
+      transform 1s cubic-bezier(0.25, 1, 0.5, 1) 0.35s;
+  }
+  .project-intro.rise-ready .project-visual {
+    transition:
+      opacity 1s cubic-bezier(0.2, 0.7, 0.1, 1),
+      transform 1s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .project-intro.rise-ready:not(.is-in) .project-card {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  @media (min-width: 1120px) {
+    .project-intro.rise-ready .project-card {
+      transition-delay: 0s;
+    }
+    .project-intro.rise-ready .project-visual {
+      transition-delay: 0.35s;
+    }
+    .project-intro.rise-ready:not(.is-in) .project-card {
+      transform: translateX(-80px);
+    }
+    .flip .project-intro.rise-ready:not(.is-in) .project-card {
+      transform: translateX(80px);
+    }
+  }
+  .project-intro.rise-ready:not(.is-in) .project-visual {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .project-intro.rise-ready .project-top .project-line {
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.6s;
+  }
+  .project-intro.rise-ready .project-side .project-line {
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.9s;
+  }
+  .project-intro.rise-ready .project-top .project-star {
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s;
+  }
+  .project-intro.rise-ready .project-side .project-star {
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s;
+  }
+  .project-intro.rise-ready:not(.is-in) .project-top .project-line {
+    transform: scaleX(0);
+  }
+  .project-intro.rise-ready:not(.is-in) .project-side .project-line {
+    transform: scaleY(0);
+  }
+  .project-intro.rise-ready:not(.is-in) .project-star {
+    transform: scale(0);
+  }
+
+  /* Folding parts: no browser marker; the chevron turns when open. Where
+     the browser supports it, the text slides open (0.3s); elsewhere it
+     simply appears. */
+  .project-part summary {
+    list-style: none;
+  }
+  .project-part summary::-webkit-details-marker {
+    display: none;
+  }
+  .part-chevron {
+    transition: transform 0.3s ease;
+  }
+  .project-part[open] .part-chevron {
+    transform: rotate(180deg);
+  }
+  @media (max-width: 719px) {
+    .project-part {
+      interpolate-size: allow-keywords;
+    }
+    .project-part::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.3s ease,
+        content-visibility 0.3s allow-discrete;
+    }
+    .project-part[open]::details-content {
+      height: auto;
+    }
+  }
+
+  .project-part.rise-ready,
+  .project-tools.rise-ready {
+    transition:
+      opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .project-part.rise-ready:not(.is-in),
+  .project-tools.rise-ready:not(.is-in) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  /* Side by side, the parts follow one another left to right. */
+  @media (min-width: 1120px) {
+    .project-part:nth-child(2) {
+      transition-delay: 0.25s;
+    }
+    .project-part:nth-child(3) {
+      transition-delay: 0.5s;
+    }
+    .project-part:nth-child(4) {
+      transition-delay: 0.75s;
+    }
+  }
+</style>

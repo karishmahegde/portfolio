@@ -1,0 +1,51 @@
+# Work → Experience: one entry per role, newest first by start date.
+# start and end are YYYY-MM; leave end out for the current role ("Present").
+
+infosys:
+  organisation: Infosys
+  role: GenAI Developer – Senior Associate Consultant
+  start: 2026-09
+  points:
+    - Architect a multi-agent LLM platform for SecOps automation, with human-in-the-loop guardrails that detect and fix code vulnerabilities, deployed on Azure Kubernetes Service.
+    - Added OpenTelemetry observability and event-driven microservices to the agentic pipeline, for real-time monitoring of agent tasks.
+  tools: [Python, FastAPI, Azure AKS, OpenTelemetry]
+
+changing-the-present:
+  organisation: Changing the Present
+  role: AI Engineer – Computer Science Intern
+  start: 2025-09
+  end: 2026-07
+  points:
+    - Built an agentic job-search assistant that sends a daily job digest, tailors resumes and drafts outreach, with human approval before any action is taken.
+    - Built a RAG chatbot that reasons over text and images for career guidance, cutting manual advisor queries by 60%.
+  tools: [LiteLLM, LangChain, MCP, GitHub Actions, Playwright]
+
+ibm:
+  organisation: IBM
+  role: Application Developer – Package Consultant
+  start: 2021-01
+  end: 2023-07
+  points:
+    - Owned end-to-end architecture and development for Oracle CPQ for AT&T, driving an 80% increase in product adoption.
+    - Built quote approval workflows and real-time status tracking, cutting quote turnaround time by 25%.
+  tools: [Oracle CPQ, BML, JavaScript, CSS, Oracle SQL]
+
+whatfix:
+  organisation: Whatfix
+  role: Solutions Engineer
+  start: 2020-07
+  end: 2021-01
+  points:
+    - Deployed the Whatfix platform across 10+ client apps, including Workday and Salesforce, enabling 50+ streamlined workflows.
+    - Designed workflow guides with clients in live sessions and resolved 100+ support tickets, reducing downtime by 90%.
+  tools: [JavaScript, HTML5]
+
+bosch:
+  organisation: Bosch
+  role: Full-Stack Developer Intern
+  start: 2019-09
+  end: 2020-03
+  points:
+    - Built the Android app for a campus mobility service (live shuttle tracking and EV rentals) used by 10K+ employees, plus an admin app that cut manual status checks by 30%.
+    - Synced real-time tracking across both apps with WebSockets and Spring Boot microservices, and automated e-bike docking with a Raspberry Pi.
+  tools: [Android, Spring Boot, WebSocket, MySQL, Raspberry Pi]

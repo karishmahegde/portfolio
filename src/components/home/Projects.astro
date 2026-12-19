@@ -1,0 +1,28 @@
+---
+/**
+ * Work → Projects on the home page (a cream section): the first few
+ * projects, then a link to the projects page once there are more.
+ */
+import ProjectList from '../projects/ProjectList.astro';
+import { getProjects, HOME_PROJECT_COUNT } from '../../lib/projects';
+
+const projects = await getProjects();
+---
+
+<!-- Ink, not pink: pink is never text on cream (1.9:1). -->
+<h3 id="projects-title" class="font-display text-subsection text-ink">Projects</h3>
+
+<ProjectList projects={projects.slice(0, HOME_PROJECT_COUNT)} level={4} />
+
+{
+  projects.length > HOME_PROJECT_COUNT && (
+    <div class="mt-7 flex justify-center">
+      <a href="/projects" class="btn btn-secondary">
+        See more projects
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  )
+}

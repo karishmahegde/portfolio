@@ -14,6 +14,9 @@ interface Props {
   resumeUrl: string;
   /** Optimised logo from astro:assets (48px, 1x to 3x). */
   logo: { src: string; srcSet: string };
+  /** Set off the home page: links lead to the home page's sections, and
+   *  this one stays marked as current. */
+  activeId?: string;
 }
 
 /** Scroll distance before the bar turns frosted. */
@@ -64,9 +67,9 @@ function DownloadIcon() {
   );
 }
 
-export default function Navbar({ links, resumeUrl, logo }: Props) {
+export default function Navbar({ links, resumeUrl, logo, activeId }: Props) {
   const [scrolled, setScrolled] = useState(false);
-  const [currentId, setCurrentId] = useState(links[0]?.id ?? '');
+  const [currentId, setCurrentId] = useState(activeId ?? links[0]?.id ?? '');
   const [overLight, setOverLight] = useState(false);
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -77,7 +80,7 @@ export default function Navbar({ links, resumeUrl, logo }: Props) {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > SCROLL_THRESHOLD);
-      setCurrentId(sectionInView(links));
+      if (!activeId) setCurrentId(sectionInView(links));
       const bar = headerRef.current?.getBoundingClientRect();
       if (!bar) return;
       // The innermost marked area wins, so a dark area (.tone-dark) inside
@@ -95,16 +98,17 @@ export default function Navbar({ links, resumeUrl, logo }: Props) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [links]);
+  }, [links, activeId]);
 
   // The address follows the section in view, so a copied link opens where
   // the reader was. replaceState: no extra back-button entries. Home is the
   // plain address.
   useEffect(() => {
+    if (activeId) return;
     const hash = currentId && currentId !== links[0]?.id ? `#${currentId}` : '';
     if (window.location.hash === hash) return;
     history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
-  }, [currentId, links]);
+  }, [currentId, links, activeId]);
 
   // Open menu: lock scroll; close on Escape, outside click or widening.
   useEffect(() => {
@@ -188,7 +192,7 @@ export default function Navbar({ links, resumeUrl, logo }: Props) {
           {links.map((link) => (
             <li key={link.id}>
               <a
-                href={`#${link.id}`}
+                href={`${activeId ? '/' : ''}#${link.id}`}
                 className={linkClass(link.id, 'bar')}
                 aria-current={link.id === currentId ? 'location' : undefined}
               >
@@ -252,7 +256,7 @@ export default function Navbar({ links, resumeUrl, logo }: Props) {
             {links.map((link) => (
               <li key={link.id}>
                 <a
-                  href={`#${link.id}`}
+                  href={`${activeId ? '/' : ''}#${link.id}`}
                   className={linkClass(link.id, 'menu')}
                   aria-current={link.id === currentId ? 'location' : undefined}
                   onClick={() => setOpen(false)}
