@@ -81,6 +81,7 @@ const nameId = `project-${project.id}`;
               <a href={link.href} class="btn btn-primary btn-small" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" aria-hidden="true" set:html={link.icon} />
                 {link.label}
+                <span class="sr-only"> (opens in a new tab)</span>
               </a>
             ))}
           </div>
