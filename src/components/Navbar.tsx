@@ -202,8 +202,9 @@ export default function Navbar({ links, resumeUrl, logo, activeId }: Props) {
           ))}
         </ul>
 
-        <a href={resumeUrl} className="btn btn-special hidden shrink-0 nav:inline-flex">
+        <a href={resumeUrl} target="_blank" rel="noopener" className="btn btn-special hidden shrink-0 nav:inline-flex">
           Resume
+          <span className="sr-only"> (opens in a new tab)</span>
           <DownloadIcon />
         </a>
 
@@ -266,8 +267,9 @@ export default function Navbar({ links, resumeUrl, logo, activeId }: Props) {
               </li>
             ))}
           </ul>
-          <a href={resumeUrl} className="btn btn-special mt-5" onClick={() => setOpen(false)}>
+          <a href={resumeUrl} target="_blank" rel="noopener" className="btn btn-special mt-5" onClick={() => setOpen(false)}>
             Resume
+            <span className="sr-only"> (opens in a new tab)</span>
             <DownloadIcon />
           </a>
         </div>
