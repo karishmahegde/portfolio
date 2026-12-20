@@ -1,0 +1,177 @@
+---
+/**
+ * Skills, a cream section: six outlined group cards of logos, then the
+ * certification cards and the courses list.
+ * Spec: style guide → Skills.
+ */
+import { getCollection } from 'astro:content';
+import Section from '../Section.astro';
+import { skillIcon } from '../../lib/skillIcons';
+
+// The data store keeps entries in id order, so sort by order.
+const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order;
+
+const groups = (await getCollection('skills')).sort(byOrder).map(({ id, data }) => ({
+  id,
+  name: data.name,
+  tools: data.tools.map((tool) => ({ name: tool.name, ...skillIcon(tool.icon, tool.color) })),
+}));
+const credentials = (await getCollection('credentials')).sort(byOrder).map(({ data }) => data);
+const certifications = credentials.filter((c) => c.kind === 'certification');
+const courses = credentials.filter((c) => c.kind === 'course');
+
+const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
+---
+
+<Section id="skills" tone="light" aria-labelledby="skills-title">
+  <p class="text-label text-section-label text-ink/40 uppercase">05 — Skills</p>
+  <h2 id="skills-title" class="mt-3 font-display text-section text-ink">Skills</h2>
+
+  <div class="mt-6 grid gap-5 tablet:grid-cols-2 desktop:grid-cols-3" data-rise-group>
+    {
+      groups.map((group) => (
+        <section class="skill-group rounded-lg border border-pink p-4 tablet:p-5" aria-labelledby={`skills-${group.id}`}>
+          <h3 id={`skills-${group.id}`} class="text-label text-ink uppercase">{group.name}</h3>
+          <!-- Three equal columns, so the logos sit centred in the card. -->
+          <ul class="mt-4 grid grid-cols-3 gap-x-2 gap-y-4">
+            {group.tools.map((tool) => (
+              <li class="flex flex-col items-center gap-2 text-center">
+                <span class="skill-logo size-5" style={tool.color && `color: ${tool.color}`} set:html={tool.svg} aria-hidden="true" />
+                <span class="text-ui leading-[1.3] text-ink/72">{tool.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <h3 class="mt-8 text-label text-ink uppercase">Certifications</h3>
+  <ul class="mt-4 grid gap-5 desktop:grid-cols-3" data-rise-group>
+    {
+      certifications.map((cert) => (
+        <li class="skill-group flex flex-col gap-3 rounded-lg bg-steel p-5 text-cream">
+          <p class="flex items-center gap-2 text-section-label font-normal tracking-[0.12em] text-cream/80 uppercase">
+            <svg viewBox="0 0 16 16" class="size-[12px] flex-none fill-pink" aria-hidden="true">
+              <path d={STAR_PATH} />
+            </svg>
+            {cert.issuer}
+          </p>
+          <p class="cert-name font-display text-cream">{cert.name}</p>
+          <!-- Pinned to the bottom, so the cards line up whatever the name's length. -->
+          <p class="mt-auto border-t border-cream/18 pt-3 text-small text-cream/80">
+            {cert.url ? (
+              <a href={cert.url} target="_blank" rel="noopener" class="verify-link text-ui font-medium text-pink uppercase">
+                Verify<span class="sr-only"> {cert.name}</span> <span class="link-arrow" aria-hidden="true">↗</span>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <span>[PLACEHOLDER: link]</span>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h3 class="mt-7 text-label text-ink uppercase">Courses &amp; badges</h3>
+  <ul class="mt-3">
+    {
+      courses.map((course) => (
+        <li class="flex flex-col gap-1 border-b border-ink/14 py-3 tablet:flex-row tablet:items-baseline tablet:justify-between tablet:gap-4">
+          <div>
+            <p class="text-small text-ink">{course.name}</p>
+            {course.includes && <p class="text-[0.8125rem] text-ink/72">{course.includes.join(' · ')}</p>}
+          </div>
+          {course.url ? (
+            <a href={course.url} target="_blank" rel="noopener" class="course-link text-[0.8125rem] text-ink/72">
+              {course.issuer}<span class="sr-only">: {course.name} certificate</span>{' '}
+              <span class="link-arrow text-steel" aria-hidden="true">↗</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <span class="text-[0.8125rem] text-ink/72">{course.issuer} · [PLACEHOLDER: verification link]</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<script>
+  // Cards rise in one after another as each group reaches the screen;
+  // without JavaScript or with reduced motion they are simply there.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const groups = document.querySelectorAll<HTMLElement>('[data-rise-group]');
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    for (const group of groups) {
+      group.classList.add('rise-ready');
+      observer.observe(group);
+    }
+  }
+</script>
+
+<style>
+  .skill-logo :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cert-name {
+    font-size: clamp(1.375rem, 1.9vw, 1.625rem); /* 22 to 26px */
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* Only the link text and its arrow are links. The arrow steps up and
+     right on hover. On the steel card Verify goes from pink to cream; on
+     cream the course link turns pink, the one place pink is text on cream,
+     and only while hovered (at rest it stays ink). */
+  .verify-link,
+  .course-link,
+  .link-arrow {
+    transition:
+      color 0.3s,
+      transform 0.3s;
+  }
+  .link-arrow {
+    display: inline-block;
+  }
+  .verify-link:hover {
+    color: var(--color-cream);
+  }
+  .course-link:hover,
+  .course-link:hover .link-arrow {
+    color: var(--color-pink);
+  }
+  .verify-link:hover .link-arrow,
+  .course-link:hover .link-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .rise-ready > .skill-group {
+    transition:
+      opacity 1.2s cubic-bezier(0.2, 0.7, 0.1, 1),
+      transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .rise-ready:not(.is-in) > .skill-group {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  /* One after another: 0.12s apart. */
+  .rise-ready > .skill-group:nth-child(2) { transition-delay: 0.12s; }
+  .rise-ready > .skill-group:nth-child(3) { transition-delay: 0.24s; }
+  .rise-ready > .skill-group:nth-child(4) { transition-delay: 0.36s; }
+  .rise-ready > .skill-group:nth-child(5) { transition-delay: 0.48s; }
+  .rise-ready > .skill-group:nth-child(6) { transition-delay: 0.6s; }
+</style>
