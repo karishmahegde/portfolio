@@ -94,4 +94,19 @@ const credentials = defineCollection({
   }),
 });
 
-export const collections = { experience, projects, volunteering, skills, credentials };
+const research = defineCollection({
+  loader: file('src/content/research.yaml'),
+  schema: z.object({
+    order: z.number().int(),
+    kind: z.enum(['paper', 'open-source']),
+    title: z.string(),
+    /** Where it was published, or the project and programme. */
+    venue: z.string(),
+    description: z.string(),
+    url: z.url(),
+    /** The link's text, e.g. "Read paper". */
+    link_label: z.string(),
+  }),
+});
+
+export const collections = { experience, projects, volunteering, skills, credentials, research };

@@ -15,7 +15,7 @@ const projects = await getProjects();
   <!-- The extra top padding clears the fixed navbar. -->
   <Section tone="light" aria-labelledby="projects-title" class="pt-[calc(var(--nav-height)+var(--spacing-7))]">
     <a href="/#work" class="label-link">← Back to Work</a>
-    <h1 id="projects-title" class="mt-4 font-display text-section text-ink">Projects</h1>
+    <h1 id="projects-title" class="section-title mt-4 text-ink">Projects</h1>
     <ProjectList projects={projects} level={2} />
   </Section>
 </BaseLayout>

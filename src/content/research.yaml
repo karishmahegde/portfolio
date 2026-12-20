@@ -1,0 +1,41 @@
+# Papers and open-source work, from the blueprint. order sets the page order.
+- id: emotions-in-the-loop
+  order: 1
+  kind: paper
+  title: "Emotions in the Loop: A Survey of Affective Computing for Emotional Support"
+  venue: arXiv · Cornell University
+  description: A survey of emotion-aware AI systems, datasets, evaluation strategies and ethical considerations for empathetic, inclusive applications.
+  url: https://arxiv.org/abs/2505.01542
+  link_label: Read
+- id: iot-anti-poaching
+  order: 2
+  kind: paper
+  title: IoT-Based Anti-poaching Technology to Save Wildlife
+  venue: Springer · International Conference on Advanced Computing Applications
+  description: Proposed an IoT system that uses sensor networks to detect and prevent wildlife poaching.
+  url: https://link.springer.com/chapter/10.1007/978-981-16-5207-3_4
+  link_label: Read
+- id: shared-mobility
+  order: 3
+  kind: paper
+  title: A Study on Shared Mobility Systems
+  venue: International Journal of Emerging Technologies and Innovative Research
+  description: Analyzed shared mobility models, adoption challenges and sustainability considerations.
+  url: https://www.jetir.org/viewpaperforall.php?paper=JETIR2006293
+  link_label: Read
+- id: semantic-web
+  order: 4
+  kind: paper
+  title: An Overview of Semantic Web
+  venue: Computer Society of India · Featured cover story of the edition
+  description: Explains what the Semantic Web is, why it's needed, the tools used to implement it, and how it's paving the way for Web 3.0.
+  url: https://drive.google.com/file/d/1TUwaf6lkQWlVz2bcas3xCIPOSyVEskhX/view
+  link_label: Read
+- id: jenkins-gsoc
+  order: 5
+  kind: open-source
+  title: AI Chatbot for Resources plugin
+  venue: Jenkins · Google Summer of Code 2026
+  description: Wrote the macOS and Apple Silicon setup guide for the AI Chatbot for Resources plugin. It documents three undocumented setup issues, including the GPU setting that cut local response time from 5+ minutes to under 30 seconds. Merged.
+  url: https://github.com/jenkinsci/resources-ai-chatbot-plugin/pull/373
+  link_label: "PR #373"
