@@ -1,0 +1,78 @@
+# One entry per group, order sets the page order. Main tools first.
+# icon: a Simple Icons slug, or the name of a file in src/assets/skill-icons/
+# (then color, the brand colour, is required unless the file is multicolour).
+- id: ai-ml
+  order: 1
+  name: AI & ML
+  tools:
+    - { name: LangChain, icon: langchain }
+    - { name: MCP, icon: modelcontextprotocol }
+    - { name: Claude Code, icon: claude }
+    - { name: OpenAI API, icon: openai, color: "000000" }
+    - { name: Cursor, icon: cursor }
+    - { name: GitHub Copilot, icon: githubcopilot }
+    - { name: Codex, icon: codex, color: "000000" }
+    - { name: Grok, icon: grok, color: "000000" }
+- id: frontend
+  order: 2
+  name: Frontend
+  tools:
+    - { name: React, icon: react }
+    - { name: Tailwind CSS, icon: tailwindcss }
+    - { name: Vite, icon: vite }
+    - { name: HTML5, icon: html5 }
+    - { name: CSS3, icon: css3, color: "1572B6" }
+    - { name: Zustand, icon: zustand, color: "443E38" }
+    - { name: TanStack Query, icon: tanstack }
+    - { name: Streamlit, icon: streamlit }
+    - { name: WordPress, icon: wordpress }
+- id: backend
+  order: 3
+  name: Backend
+  tools:
+    - { name: Node.js, icon: nodedotjs }
+    - { name: Express.js, icon: express }
+    - { name: PostgreSQL, icon: postgresql }
+    - { name: Spring Boot, icon: springboot }
+    - { name: Prisma, icon: prisma }
+    - { name: FastAPI, icon: fastapi }
+    - { name: Supabase, icon: supabase }
+    - { name: MySQL, icon: mysql, color: "00618A" }
+    - { name: MongoDB, icon: mongodb }
+    - { name: Firebase, icon: firebase }
+    - { name: Elasticsearch, icon: elasticsearch }
+    - { name: Swagger, icon: swagger }
+- id: devops
+  order: 4
+  name: DevOps
+  tools:
+    - { name: Docker, icon: docker }
+    - { name: Kubernetes, icon: kubernetes }
+    - { name: OpenTelemetry, icon: opentelemetry }
+    - { name: Azure, icon: azure, color: "0078D4" }
+    - { name: GitHub Actions, icon: githubactions }
+    - { name: Linux, icon: linux }
+    - { name: Railway, icon: railway }
+- id: tools
+  order: 5
+  name: Tools & Platforms
+  tools:
+    - { name: Git, icon: git }
+    - { name: Figma, icon: figma }
+    - { name: Postman, icon: postman }
+    - { name: Jest, icon: jest }
+    - { name: Playwright, icon: playwright, color: "2EAD33" }
+    - { name: Jira, icon: jira }
+    - { name: Confluence, icon: confluence }
+    - { name: Oracle CPQ, icon: oracle, color: "EA1B22" }
+    - { name: Android Studio, icon: androidstudio }
+- id: languages
+  order: 6
+  name: Programming Languages
+  tools:
+    - { name: Python, icon: python }
+    - { name: TypeScript, icon: typescript }
+    - { name: Java, icon: java }
+    - { name: JavaScript, icon: javascript }
+    - { name: C, icon: c }
+    - { name: C++, icon: cplusplus }

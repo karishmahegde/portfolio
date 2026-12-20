@@ -58,4 +58,40 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { experience, projects, volunteering };
+// Hex without #, e.g. "0078D4".
+const hex = z.string().regex(/^[0-9A-Fa-f]{6}$/, 'Use a 6-digit hex colour without #');
+
+const skills = defineCollection({
+  loader: file('src/content/skills.yaml'),
+  schema: z.object({
+    name: z.string(),
+    order: z.number().int(),
+    tools: z
+      .array(
+        z.object({
+          name: z.string(),
+          /** A Simple Icons slug, or a file name in src/assets/skill-icons/. */
+          icon: z.string(),
+          /** Brand colour; required for a file in src/assets/skill-icons/. */
+          color: hex.optional(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+const credentials = defineCollection({
+  loader: file('src/content/credentials.yaml'),
+  schema: z.object({
+    kind: z.enum(['certification', 'course']),
+    name: z.string(),
+    order: z.number().int(),
+    issuer: z.string(),
+    /** For a course made of several: their names, shown under it. */
+    includes: z.array(z.string()).optional(),
+    /** Verification page. */
+    url: z.url().optional(),
+  }),
+});
+
+export const collections = { experience, projects, volunteering, skills, credentials };
