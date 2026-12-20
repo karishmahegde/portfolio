@@ -43,12 +43,9 @@
   --text-hero: clamp(2.5rem, 6vw, 3.75rem); /* 40 to 60px */
   --text-hero--line-height: 1.05;
   --text-hero--letter-spacing: -0.025em;
-  --text-section: clamp(2.4rem, 6vw, 4.4rem);
+  --text-section: clamp(2rem, 3.6vw, 3rem); /* 32 to 48px */
   --text-section--line-height: 1.04;
   --text-section--letter-spacing: -0.025em;
-  --text-subsection: clamp(2.2rem, 4.6vw, 3.6rem); /* 35 to 58px: titles inside a section, e.g. Work's Experience */
-  --text-subsection--line-height: 1.04;
-  --text-subsection--letter-spacing: -0.025em;
   --text-lead: clamp(1.5rem, 2.2vw, 2.125rem); /* 24 to 34px */
   --text-lead--line-height: 1.15;
   --text-lead--letter-spacing: -0.02em;
@@ -202,6 +199,16 @@
 }
 
 @layer components {
+  /* Every section title: one font and size; only the colour changes, set
+     where it is used (e.g. text-pink, text-ink). */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+    letter-spacing: var(--text-section--letter-spacing);
+    font-weight: 400;
+  }
+
   /* Tags (tools, stacks): one style everywhere (guide: Work → Experience). */
   .tag {
     padding: var(--spacing-1) var(--spacing-2);

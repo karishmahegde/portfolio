@@ -13,7 +13,7 @@ import illustration from '../../assets/volunteer-illustration.png';
 const roles = (await getCollection('volunteering')).map(({ data }) => data);
 ---
 
-<h3 id="volunteering-title" class="font-display text-subsection text-pink">Volunteering</h3>
+<h3 id="volunteering-title" class="section-title text-pink">Volunteering</h3>
 
 <div class="desktop:grid desktop:grid-cols-[minmax(0,1fr)_280px] desktop:items-start desktop:gap-6">
   <Timeline roles={roles} rail={false} />
