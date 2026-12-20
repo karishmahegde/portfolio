@@ -3,7 +3,8 @@
  * Page section: the guide's padding and the shared container.
  * spacious gives extra padding (used by the homepage Profile).
  * tone="light" paints cream; the navbar looks for .tone-light to
- * switch to its light bar. Light sections also get the pointer glow.
+ * switch to its light bar. Every section gets the pointer glow (pink at
+ * 30% on cream, at 22% on ink, as in the hero).
  * A section with an id is a link target: links land on its content (the
  * label) 32px below the bar, not on its top edge.
  */
@@ -21,11 +22,12 @@ const light = tone === 'light';
 <section
   class:list={[
     spacious ? 'py-8 tablet:py-[160px]' : 'py-7 tablet:py-8',
-    { 'tone-light light-glow relative isolate bg-cream text-ink': light },
+    'section-glow relative isolate',
+    { 'tone-light bg-cream text-ink': light },
     { 'land-on-content': rest.id && !spacious, 'land-on-content-spacious': rest.id && spacious },
     className,
   ]}
-  data-light-glow={light ? '' : undefined}
+  data-glow
   {...rest}
 >
   <div class="wrap">
@@ -42,7 +44,7 @@ const light = tone === 'light';
   // of cutting off at the seam.
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sections = [...document.querySelectorAll<HTMLElement>('[data-light-glow]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-glow]')];
   const REACH = 200; // the glow's radius
   if (sections.length && finePointer && !reducedMotion) {
     let pointer: { x: number; y: number } | null = null;
@@ -70,12 +72,19 @@ const light = tone === 'light';
 <style>
   /* The section is isolated, so z-index -1 keeps the glow behind its
      content but above its off-white background. */
-  .light-glow::before {
+  .section-glow::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    background: radial-gradient(
+      200px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--glow-hero),
+      transparent 60%
+    );
+  }
+  .tone-light.section-glow::before {
     background: radial-gradient(
       200px circle at var(--glow-x, -999px) var(--glow-y, -999px),
       var(--glow-light),
