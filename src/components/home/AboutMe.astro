@@ -34,6 +34,7 @@ const paragraphs = [
          right padding keeps the text clear of the photo. -->
     <div
       data-cursor="ink"
+      data-glow
       class="about-rect tone-dark relative isolate row-start-2 pt-8 pb-7 text-cream desktop:col-span-2 desktop:col-start-1 desktop:row-start-1 desktop:py-7 desktop:pr-[144px]"
     >
       <!-- Pink line on the rectangle's top edge, ending in a ✦: from the
@@ -111,6 +112,29 @@ const paragraphs = [
   }
   @media (min-width: 1120px) {
     .about-rect::before {
+      right: 0;
+    }
+  }
+
+  /* Pointer glow on the rectangle (pink at 22%, as on dark sections): its
+     paint covers the section's glow, so it has its own, painted above the
+     paint and behind the text. data-glow lets Section's script place it
+     (relative to the rectangle); it covers the same area as the paint, so
+     the position is shifted by the 100vw it starts to the left. */
+  .about-rect::after {
+    content: "";
+    position: absolute;
+    inset: 0 -100vw;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      200px circle at calc(var(--glow-x, calc(-100vw - 999px)) + 100vw) var(--glow-y, -999px),
+      var(--glow-hero),
+      transparent 60%
+    );
+  }
+  @media (min-width: 1120px) {
+    .about-rect::after {
       right: 0;
     }
   }
