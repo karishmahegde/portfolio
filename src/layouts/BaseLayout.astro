@@ -20,9 +20,13 @@ interface Props {
   navActiveId?: string;
 }
 
-const { title, description = '[PLACEHOLDER: meta description]', navActiveId } = Astro.props;
+const { title, description = 'I build user-centric applications powered by AI systems that are secure by design.', navActiveId } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+
+// Link previews (LinkedIn, Slack, messages): the logo card in public/.
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const previewImage = new URL('/og-image.png', Astro.site);
 
 // The logo is shown at 48px; generate 1x-3x WebP versions instead of
 // shipping the 2048px PNG.
@@ -36,6 +40,17 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME} logo`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
