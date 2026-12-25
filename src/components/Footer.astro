@@ -1,0 +1,108 @@
+---
+/**
+ * Site footer, on ink after the last section: the logo, the name, the
+ * four contact links as pink icons, and the copyright line.
+ * Spec: style guide → Components → Footer.
+ */
+import { getImage } from 'astro:assets';
+import { siGithub } from 'simple-icons';
+import { CREDLY_URL, EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_NAME } from '../config/site';
+import logoImage from '../assets/logo.png';
+import linkedinSvg from '../assets/footer/linkedin.svg?raw';
+import credlyMark from '../assets/footer/credly-c.png';
+
+const logo = await getImage({ src: logoImage, width: 56, height: 56, densities: [1, 2, 3], format: 'webp' });
+
+// Credly's "c" mark (its wordmark is too wide for a 24px icon) exists only
+// as a picture, so it is painted pink through a mask.
+const credlyMask = `url(${credlyMark.src})`;
+
+// Set at build time; each deploy refreshes it.
+const year = new Date().getFullYear();
+---
+
+<footer class="pt-7 pb-6 text-center">
+  <div class="wrap">
+    <img src={logo.src} srcset={logo.srcSet.attribute} width="56" height="56" alt="" class="mx-auto block size-[56px]" />
+    <p class="footer-name mt-3 font-display text-cream">{SITE_NAME}</p>
+
+    <ul class="mt-4 flex flex-wrap items-center justify-center gap-x-[28px] gap-y-3">
+      <li>
+        <a href={GITHUB_URL} target="_blank" rel="noopener" class="footer-icon" aria-label="GitHub (opens in a new tab)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siGithub.path} /></svg>
+        </a>
+      </li>
+      <li>
+        <a href={LINKEDIN_URL} target="_blank" rel="noopener" class="footer-icon" aria-label="LinkedIn (opens in a new tab)">
+          <span class="contents" set:html={linkedinSvg} />
+        </a>
+      </li>
+      <li>
+        {CREDLY_URL ? (
+          <a href={CREDLY_URL} target="_blank" rel="noopener" class="footer-icon" aria-label="Credly (opens in a new tab)">
+            <span class="footer-mask" style={`--mask: ${credlyMask}`} />
+          </a>
+        ) : (
+          <span class="text-ui text-cream/68">[PLACEHOLDER: Credly profile URL]</span>
+        )}
+      </li>
+      <li>
+        <a href={`mailto:${EMAIL}`} class="footer-icon" aria-label={`Email ${EMAIL}`}>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <rect x="2.5" y="5" width="19" height="14" rx="2" />
+            <path d="m3 6.5 9 6.5 9-6.5" />
+          </svg>
+        </a>
+      </li>
+    </ul>
+
+    <!-- One line from 720px; on phones "Built with…" goes on its own line. -->
+    <p class="mt-6 text-ui text-cream/68">
+      © {year} {SITE_NAME}<span class="hidden tablet:inline"> | </span><br class="tablet:hidden" />Built with Astro, React and Tailwind CSS
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer-name {
+    font-size: 1.75rem; /* 28px */
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .footer-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    color: var(--color-pink);
+    transition:
+      color 0.3s,
+      transform 0.3s;
+  }
+  .footer-icon:hover {
+    color: var(--color-cream);
+    transform: translateY(-2px);
+  }
+  .footer-icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .footer-mask {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    -webkit-mask: var(--mask) center / contain no-repeat;
+    mask: var(--mask) center / contain no-repeat;
+  }
+</style>

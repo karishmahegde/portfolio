@@ -9,11 +9,10 @@ import Work from '../components/home/Work.astro';
 import Skills from '../components/home/Skills.astro';
 import Research from '../components/home/Research.astro';
 import Recognition from '../components/home/Recognition.astro';
-import SectionShell from '../components/home/SectionShell.astro';
 ---
 
 <!-- The whole site is this one page. The navbar links to the section ids
-     (src/config/site.ts); shells hold the place of sections not built yet. -->
+     (src/config/site.ts). -->
 <BaseLayout>
   <Hero />
   <Marquee />
@@ -24,5 +23,4 @@ import SectionShell from '../components/home/SectionShell.astro';
   <Skills />
   <Research />
   <Recognition />
-  <SectionShell id="contact" label="08 — Contact" />
 </BaseLayout>

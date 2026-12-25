@@ -20,6 +20,12 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Recognition', id: 'recognition' },
 ];
 
+/** Footer links. A missing URL shows a placeholder instead of the icon. */
+export const GITHUB_URL = 'https://github.com/karishmahegde';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/karishma-hegde';
+export const CREDLY_URL: string | undefined = 'https://www.credly.com/users/karishmahegde';
+export const EMAIL = 'karishma.hegde1@gmail.com';
+
 /**
  * Resume: a direct-download link to the PDF on Google Drive.
  * The PDF itself is never stored in this repo.
