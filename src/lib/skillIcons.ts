@@ -12,7 +12,7 @@ const MIN_CONTRAST = 2;
 // Logos Simple Icons lacks (or has out of date), saved in the repo: in
 // one colour with fill="currentColor", or in the brand's own colours when
 // the official logo has several (e.g. Android Studio, Java).
-const localIcons = import.meta.glob<string>('../assets/skill-icons/*.svg', {
+const localIcons = import.meta.glob<string>('../assets/skills/icons/*.svg', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -39,7 +39,7 @@ export interface SkillIcon {
 }
 
 export function skillIcon(slug: string, brandColor?: string): SkillIcon {
-  const local = localIcons[`../assets/skill-icons/${slug}.svg`];
+  const local = localIcons[`../assets/skills/icons/${slug}.svg`];
   let svg: string;
   let hex: string;
   if (local && !local.includes('currentColor')) return { svg: local };
@@ -51,7 +51,7 @@ export function skillIcon(slug: string, brandColor?: string): SkillIcon {
     // Slugs map to export names: "nodedotjs" → siNodedotjs.
     const key = `si${slug[0].toUpperCase()}${slug.slice(1)}` as keyof typeof simpleIcons;
     const icon = simpleIcons[key] as simpleIcons.SimpleIcon | undefined;
-    if (!icon?.path) throw new Error(`No Simple Icons logo "${slug}" and no file in src/assets/skill-icons/`);
+    if (!icon?.path) throw new Error(`No Simple Icons logo "${slug}" and no file in src/assets/skills/icons/`);
     svg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="${icon.path}"/></svg>`;
     hex = brandColor ?? icon.hex;
   }

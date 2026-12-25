@@ -70,9 +70,9 @@ const skills = defineCollection({
       .array(
         z.object({
           name: z.string(),
-          /** A Simple Icons slug, or a file name in src/assets/skill-icons/. */
+          /** A Simple Icons slug, or a file name in src/assets/skills/icons/. */
           icon: z.string(),
-          /** Brand colour; required for a file in src/assets/skill-icons/. */
+          /** Brand colour; required for a file in src/assets/skills/icons/. */
           color: hex.optional(),
         }),
       )

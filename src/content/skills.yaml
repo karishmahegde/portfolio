@@ -1,18 +1,16 @@
 # One entry per group, order sets the page order. Main tools first.
-# icon: a Simple Icons slug, or the name of a file in src/assets/skill-icons/
+# icon: a Simple Icons slug, or the name of a file in src/assets/skills/icons/
 # (then color, the brand colour, is required unless the file is multicolour).
 - id: ai-ml
   order: 1
   name: AI & ML
   tools:
-    - { name: LangChain, icon: langchain }
     - { name: MCP, icon: modelcontextprotocol }
-    - { name: Claude Code, icon: claude }
     - { name: OpenAI API, icon: openai, color: "000000" }
-    - { name: Cursor, icon: cursor }
+    - { name: Grok Build, icon: cursor }
     - { name: GitHub Copilot, icon: githubcopilot }
+    - { name: Claude Code, icon: claude }
     - { name: Codex, icon: codex, color: "000000" }
-    - { name: Grok, icon: grok, color: "000000" }
 - id: frontend
   order: 2
   name: Frontend
@@ -20,6 +18,7 @@
     - { name: React, icon: react }
     - { name: Tailwind CSS, icon: tailwindcss }
     - { name: Vite, icon: vite }
+    - { name: Astro, icon: astro }
     - { name: HTML5, icon: html5 }
     - { name: CSS3, icon: css3, color: "1572B6" }
     - { name: Zustand, icon: zustand, color: "443E38" }
@@ -40,7 +39,6 @@
     - { name: MySQL, icon: mysql, color: "00618A" }
     - { name: MongoDB, icon: mongodb }
     - { name: Firebase, icon: firebase }
-    - { name: Elasticsearch, icon: elasticsearch }
     - { name: Swagger, icon: swagger }
 - id: devops
   order: 4
