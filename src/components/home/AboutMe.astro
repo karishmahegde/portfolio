@@ -10,6 +10,7 @@
  */
 import { Image } from 'astro:assets';
 import Section from '../Section.astro';
+import Education from './Education.astro';
 import aboutImg from '../../assets/about/about-img.png';
 
 // ✦ as an SVG, as in Profile (the font's glyph sits off-centre).
@@ -73,6 +74,8 @@ const paragraphs = [
       class="about-photo relative row-start-1 -mr-3 mb-[-64px] -ml-5 h-auto w-[calc(100%+48px)] max-w-none justify-self-start tablet:mx-0 tablet:w-full tablet:max-w-[560px] tablet:justify-self-end desktop:col-span-2 desktop:col-start-2 desktop:row-start-1 desktop:mb-0 desktop:w-full desktop:max-w-none"
     />
   </div>
+
+  <Education />
 </Section>
 
 <script>

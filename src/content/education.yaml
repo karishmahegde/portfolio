@@ -1,0 +1,52 @@
+# Degrees, newest first (order sets the page order). Text as the owner wrote it.
+- id: uga-ms
+  order: 1
+  school: The University of Georgia
+  college: UGA School of Computing
+  degree: Master of Science, Computer Science
+  start: "2023-08"
+  end: "2025-05"
+  grade: "3.9"
+  grade_scale: "4.0"
+  highlight_label: Research
+  highlight: Affective computing (sentiment management and accessibility); co-authored an arXiv survey preprint.
+  coursework:
+    - name: Algorithms
+      code: CSCI 6470
+    - name: Database Management
+      code: CSCI 6370
+    - name: Human Computer Interaction
+      code: CSCI 6800
+    - name: Privacy-Preserving Data Analysis
+      code: CSCI 8960
+- id: vtu-be
+  order: 2
+  school: Visvesvaraya Technological University
+  college: Global Academy of Technology
+  degree: Bachelor of Engineering, Computer Science & Engineering
+  start: "2016-08"
+  end: "2020-04"
+  grade: "8.2"
+  grade_scale: "10"
+  highlight_label: Capstone Project
+  highlight: Building Sustainable Transportation Solutions for Large Campuses, in collaboration with Bosch. End-to-end in-campus mobility platform.
+  coursework:
+    - name: "Programming in C & Data Structures"
+      code: 15PCD23
+    - name: Data Structures and Applications
+      code: 15CS33
+    - name: Object Oriented Concepts
+      code: 15CS45
+    - name: Design and Analysis of Algorithms
+      code: 15CS43
+    - name: Database Management System
+      code: 15CS53
+    - name: Advanced JAVA and J2EE
+      code: 15CS553
+    - name: Python Application Programming
+      code: 15CS664
+    - name: Machine Learning
+      code: 15CS73
+    - name: Big Data Analytics
+      code: 15CS82
+  labs: Computer Programming, Data Structures, DAA, DBMS with Mini Project, Machine Learning
