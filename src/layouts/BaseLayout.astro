@@ -1,13 +1,14 @@
 ---
 /**
- * Shared page shell: <head>, page background, skip link, navbar and the
- * main landmark, and the custom cursor.
+ * Shared page shell: <head>, page background, skip link, navbar, the
+ * main landmark, the footer and the custom cursor.
  */
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Background from '../components/Background.astro';
 import Navbar from '../components/Navbar';
 import CustomCursor from '../components/CustomCursor';
+import Footer from '../components/Footer.astro';
 import { NAV_LINKS, RESUME_URL, SITE_NAME } from '../config/site';
 import logoImage from '../assets/logo.png';
 
@@ -62,6 +63,8 @@ const logo = await getImage({ src: logoImage, width: 48, height: 48, densities: 
     <main id="main">
       <slot />
     </main>
+
+    <Footer />
 
     <script>
       import '../scripts/smooth-anchors';
