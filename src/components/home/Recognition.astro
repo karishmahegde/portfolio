@@ -1,0 +1,101 @@
+---
+/**
+ * Recognition, a cream section: one row per award, the owner's
+ * illustration beside the award, organisation, date and its line.
+ * Spec: style guide → Recognition.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Section from '../Section.astro';
+import { formatMonth } from '../../lib/dates';
+
+const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
+
+const awards = (await getCollection('recognition')).map(({ data }) => data).sort((a, b) => a.order - b.order);
+---
+
+<Section id="recognition" tone="light" aria-labelledby="recognition-title">
+  <p class="text-label text-section-label text-ink/40 uppercase">07 — Recognition</p>
+  <h2 id="recognition-title" class="section-title mt-3 text-ink">Recognition</h2>
+
+  <ul class="mt-6 border-t border-ink/14">
+    {
+      awards.map((award) => (
+        <li class="award grid items-center gap-3 border-b border-ink/14 py-4 tablet:grid-cols-[160px_minmax(0,1fr)] tablet:gap-5" data-award>
+          {award.image ? (
+            <Image
+              src={award.image}
+              alt={award.image_alt ?? ''}
+              widths={[136, 160, 320]}
+              sizes="(min-width: 720px) 160px, 136px"
+              format="webp"
+              class="award-art h-auto w-[136px] tablet:w-[160px]"
+            />
+          ) : (
+            <div class="award-art grid aspect-square w-[136px] place-items-center rounded-lg border border-dashed border-ink/30 p-1 text-center text-[0.625rem] leading-tight text-ink/40 tablet:w-[160px]">
+              [PLACEHOLDER: illustration]
+            </div>
+          )}
+          <div class="award-text">
+            <h3 class="award-name flex items-center gap-2 font-display text-ink">
+              <svg viewBox="0 0 16 16" class="size-3 shrink-0 -translate-y-[3px] fill-pink" aria-hidden="true"><path d={STAR_PATH} /></svg>
+              {award.name}
+            </h3>
+            <p class="mt-2 text-section-label font-normal tracking-[0.12em] text-ink/72 uppercase">
+              {award.organisation} · {formatMonth(award.date)}
+            </p>
+            <p class="mt-2 max-w-[56ch] text-[0.875rem] leading-[1.65] font-light text-ink/85">{award.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<script>
+  // Each row's text fades up as it reaches the screen, then its
+  // illustration rises in; without JavaScript or with reduced motion they
+  // are simply there.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rows = document.querySelectorAll<HTMLElement>('[data-award]');
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    );
+    for (const row of rows) {
+      row.classList.add('rise-ready');
+      observer.observe(row);
+    }
+  }
+</script>
+
+<style>
+  .award-name {
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem); /* 20 to 24px */
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .rise-ready .award-text {
+    transition:
+      opacity 1s cubic-bezier(0.2, 0.7, 0.1, 1),
+      transform 1s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .rise-ready .award-art {
+    transition:
+      opacity 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s,
+      transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.3s;
+  }
+  .rise-ready:not(.is-in) .award-text,
+  .rise-ready:not(.is-in) .award-art {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+</style>

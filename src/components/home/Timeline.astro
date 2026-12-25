@@ -5,6 +5,7 @@
  * → Work → Experience.
  */
 import Marked from '../Marked.astro';
+import { formatMonth } from '../../lib/dates';
 
 export interface TimelineRole {
   organisation: string;
@@ -27,13 +28,6 @@ interface Props {
 const { roles, rail = true } = Astro.props;
 
 const STAR_PATH = 'M8 0C8.6 5 11 7.4 16 8C11 8.6 8.6 11 8 16C7.4 11 5 8.6 0 8C5 7.4 7.4 5 8 0Z';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// "2026-09" → "Sep 2026"
-const formatMonth = (value: string) => {
-  const [year, month] = value.split('-');
-  return `${MONTHS[Number(month) - 1]} ${year}`;
-};
 
 // YYYY-MM strings sort correctly as text.
 const sorted = [...roles].sort((a, b) => b.start.localeCompare(a.start));

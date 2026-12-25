@@ -1,0 +1,23 @@
+# Awards, from the blueprint. order sets the page order.
+# image: the owner's illustration, e.g. "../assets/recognition/best-poster.png",
+# with image_alt. Left out, a placeholder shows.
+- id: best-poster
+  order: 1
+  name: Best Poster Award
+  organisation: University of Georgia
+  date: "2025-04"
+  description: >-
+    Awarded best poster at the UGA School of Computing Research Day 2025. The
+    poster presented my master's research, "Affective Computing for Sentiment
+    Management & Accessibility," which showed how emotionally aware AI can
+    improve user experiences in emotional support and accessibility.
+  image: ../assets/recognition/best-poster.png
+  image_alt: "Illustration: a research poster with a bar chart on an easel, a gold #1 rosette with pink ribbons on its corner and a magnifying glass over it, on a steel-blue circle."
+- id: star-performer
+  order: 2
+  name: Star Performer
+  organisation: IBM
+  date: "2021-01"
+  description: Recognized as one of the top performers on the project for delivering high-quality work on time.
+  image: ../assets/recognition/star-performer.png
+  image_alt: "Illustration: a gold trophy with a cream star on its cup, in front of a steel-blue circle and a pink circle."

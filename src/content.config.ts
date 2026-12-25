@@ -109,4 +109,19 @@ const research = defineCollection({
   }),
 });
 
-export const collections = { experience, projects, volunteering, skills, credentials, research };
+// One row per award; image is the owner's illustration (a placeholder shows until it is added).
+const recognition = defineCollection({
+  loader: file('src/content/recognition.yaml'),
+  schema: ({ image }) =>
+    z.object({
+      order: z.number().int(),
+      name: z.string(),
+      organisation: z.string(),
+      date: month,
+      description: z.string(),
+      image: image().optional(),
+      image_alt: z.string().optional(),
+    }),
+});
+
+export const collections = { experience, projects, volunteering, skills, credentials, research, recognition };
