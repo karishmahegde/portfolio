@@ -37,8 +37,8 @@ const sorted = [...roles].sort((a, b) => b.start.localeCompare(a.start));
     sorted.map((data, i) => (
       <li class="role grid grid-cols-[16px_1fr] gap-x-3 pb-6 last:pb-0 tablet:grid-cols-[180px_32px_1fr] tablet:gap-x-4">
         <p class="role-text col-start-2 mb-2 text-label text-cream/68 uppercase tablet:col-start-1 tablet:row-start-1 tablet:mb-0 tablet:pt-2 tablet:text-right">
-          {formatMonth(data.start)} –
-          {data.end ? ` ${formatMonth(data.end)}` : <span class="text-pink tablet:mt-1 tablet:block">Present</span>}
+          {formatMonth(data.start)} –{' '}
+          {data.end ? formatMonth(data.end) : <span class="text-pink tablet:mt-1 tablet:block">Present</span>}
         </p>
         <span aria-hidden="true" class="rail relative col-start-1 row-span-2 row-start-1 flex justify-center tablet:col-start-2 tablet:row-span-1">
           <svg

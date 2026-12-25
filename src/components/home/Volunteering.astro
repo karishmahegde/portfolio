@@ -2,7 +2,7 @@
 /**
  * Work → Volunteering: the Experience row without the rail, with the
  * owner's illustration beside it (280px column from 1120px; below that,
- * under the role, lined up with its text).
+ * under the role: lined up with its text on tablets, centred on phones).
  * Spec: style guide → Components → Work → Volunteering.
  */
 import { getCollection } from 'astro:content';
@@ -24,7 +24,7 @@ const roles = (await getCollection('volunteering')).map(({ data }) => data);
     widths={[240, 280, 480, 560]}
     sizes="(min-width: 1120px) 280px, 240px"
     format="webp"
-    class="volunteer-illustration mt-6 ml-[32px] h-auto w-full max-w-[240px] tablet:ml-[260px] desktop:mt-6 desktop:ml-0 desktop:max-w-none"
+    class="volunteer-illustration mx-auto mt-6 h-auto w-full max-w-[240px] tablet:mr-0 tablet:ml-[260px] desktop:mt-6 desktop:ml-0 desktop:max-w-none"
     data-illustration
   />
 </div>
