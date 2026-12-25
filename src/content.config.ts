@@ -124,4 +124,35 @@ const recognition = defineCollection({
     }),
 });
 
-export const collections = { experience, projects, volunteering, skills, credentials, research, recognition };
+// One row per degree, shown under About me.
+const education = defineCollection({
+  loader: file('src/content/education.yaml'),
+  schema: z.object({
+    order: z.number().int(),
+    school: z.string(),
+    /** The college or school within the university. */
+    college: z.string().optional(),
+    degree: z.string(),
+    start: month,
+    end: month,
+    grade: z.string().optional(),
+    /** What the grade is out of, e.g. "4.0" or "10". */
+    grade_scale: z.string().optional(),
+    /** e.g. "Research" or "Capstone Project". */
+    highlight_label: z.string().optional(),
+    highlight: z.string().optional(),
+    coursework: z.array(z.object({ name: z.string(), code: z.string().optional() })).default([]),
+    labs: z.string().optional(),
+  }),
+});
+
+export const collections = {
+  experience,
+  projects,
+  volunteering,
+  skills,
+  credentials,
+  research,
+  recognition,
+  education,
+};
