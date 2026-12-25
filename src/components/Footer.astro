@@ -21,7 +21,8 @@ const credlyMask = `url(${credlyMark.src})`;
 const year = new Date().getFullYear();
 ---
 
-<footer class="pt-7 pb-6 text-center">
+<!-- data-glow: Section's script (on every page) places the pointer glow. -->
+<footer class="footer-glow relative isolate pt-7 pb-6 text-center" data-glow>
   <div class="wrap">
     <img src={logo.src} srcset={logo.srcSet.attribute} width="56" height="56" alt="" class="mx-auto block size-[56px]" />
     <p class="footer-name mt-3 font-display text-cream">{SITE_NAME}</p>
@@ -72,6 +73,21 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Pointer glow, as on dark sections (pink at 22%): isolated, so z-index
+     -1 keeps it behind the content. */
+  .footer-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      200px circle at var(--glow-x, -999px) var(--glow-y, -999px),
+      var(--glow-hero),
+      transparent 60%
+    );
+  }
+
   .footer-name {
     font-size: 1.75rem; /* 28px */
     line-height: 1.15;
