@@ -12,7 +12,7 @@ outcome: "**Live on Vercel** (client) and **Render** (API), with a REST API docu
 links:
   live: "https://petpals-adopt.vercel.app"
   github: "https://github.com/karishmahegde/petpals"
-image: "../../assets/petpals-catalog.png"
+image: "../../assets/work/petpals-catalog.png"
 image_alt: "PetPals pet catalog: filters and two rows of adoptable pets"
 draft: false
 order: 1
